@@ -138,6 +138,32 @@ def validate_bookmarks(obj, filename='bookmarks_ALL.json'):
             f'<code>bookmarklets.html</code> из сообщения шага 2 (или '
             f'команда /help) и собери файл заново новым букмарклетом — '
             f'он уже под новый сайт.')
+
+    # Дедуп по url: одна работа = одна запись. Файл, собранный старым
+    # скриптом, может содержать дубли из вкладки «Все» — уберём их,
+    # чтобы статистика не задваивалась. Если у дубля из «Все» есть
+    # статусная копия — берём статусную.
+    seen_urls = set()
+    deduped = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        u = (it.get('url') or '').rstrip('/')
+        if not u:
+            deduped.append(it)   # без url — оставляем как есть
+            continue
+        if u in seen_urls:
+            continue
+        seen_urls.add(u)
+        deduped.append(it)
+    if len(deduped) < len(items):
+        log.warning('%s: удалено %d дублей по url (%d → %d)',
+                    filename, len(items) - len(deduped),
+                    len(items), len(deduped))
+        obj['items'] = deduped
+        obj['total'] = len(deduped)
+
+    items = deduped
     bad = 0
     for it in items:
         if not isinstance(it, dict) or not REQUIRED_BOOKMARK_FIELDS.issubset(it.keys()):
