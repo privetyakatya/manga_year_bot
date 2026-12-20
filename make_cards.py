@@ -239,8 +239,9 @@ def card2(out_dir):
     row_step = 50
 
     # ---- Block 1: by type ----
-    block1_y = 1120
-    txt(ax, 80, 1280, "По типам", size=28, color=LINK, weight='bold')
+    # (блоки опущены ниже: сверху было тесно, внизу оставалось место)
+    block1_y = 1030
+    txt(ax, 80, 1190, "По типам", size=28, color=LINK, weight='bold')
     types = c2['by_type']
     main_types = [(k, v) for k, v in types.items() if k and v >= 5]
     other = sum(v for k, v in types.items() if not k or v < 5)
@@ -260,8 +261,8 @@ def card2(out_dir):
             ha='right', va='center', family='Liberation Mono')
 
     # ---- Block 2: by rating ----
-    block2_y = 720
-    txt(ax, 80, 880, "По оценкам", size=28, color=LINK, weight='bold')
+    block2_y = 640
+    txt(ax, 80, 800, "По оценкам", size=28, color=LINK, weight='bold')
     rb = c2['by_rating']
     rating_segs = [("4.5–5", rb.get('4.5-5', 0)),
                    ("3.5–4", rb.get('3.5-4', 0)),
@@ -312,9 +313,98 @@ def card2(out_dir):
 
 
 # ============================================================
-# CARD 3 — GENRES & AUTHORS
+# CARD 3 — COLLECTION (типы работ, статусы, папки закладок)
 # ============================================================
 def card3(out_dir):
+    fig, ax = canvas()
+    bg_glow(ax)
+    c3 = _Ctx.stats['card3_genres']
+    section_label(ax, 80, H - 80, "Что читаешь")
+    txt(ax, 80, H - 170, "Коллекция", size=50, color=TEXT, weight='bold')
+
+    if c3.get('genres_available'):
+        # старый файл сбора с жанрами — показываем прежнюю карточку
+        return _card3_genres_legacy(out_dir)
+
+    # ---- левая колонка: статусы работ (онгоинг/завершён/без статуса) ----
+    TXT_L = 80
+    txt(ax, TXT_L, H - 260, "Статусы работ", size=26, color=LINK,
+        weight='bold')
+    ws = c3.get('work_status_counts') or {}
+    # показываем как «вне очереди»: завершённые против онгоингов
+    ongoing = ws.get('Онгоинг', 0)
+    finished = ws.get('Завершён', 0)
+    no_status = ws.get('без статуса', 0)
+    total_w = c3.get('total') or (ongoing + finished + no_status) or 1
+
+    # два больших числа рядом
+    big_y = H - 380
+    txt(ax, TXT_L + 250, big_y, fmt(ongoing), size=54, color=C_READING,
+        weight='bold', ha='center', family='Liberation Mono')
+    txt(ax, TXT_L + 250, big_y - 70, "онгоингов", size=18, color=MUTED,
+        ha='center')
+    txt(ax, TXT_L + 620, big_y, fmt(finished), size=54, color=C_DONE,
+        weight='bold', ha='center', family='Liberation Mono')
+    txt(ax, TXT_L + 620, big_y - 70, "завершённых", size=18, color=MUTED,
+        ha='center')
+    if no_status:
+        txt(ax, TXT_L + 250, big_y - 130, f"и {fmt(no_status)} без пометки",
+            size=15, color=MUTED, ha='center', style='italic')
+
+    # ---- полоса: типы работ (манхва/манга/маньхуа/…) ----
+    txt(ax, TXT_L, H - 590, "Форматы", size=26, color=LINK, weight='bold')
+    types = c3.get('by_type') or {}
+    main_types = [(k, v) for k, v in types.items() if k and v >= 5]
+    other = sum(v for k, v in types.items() if not k or v < 5)
+    if other:
+        main_types.append(("Другое", other))
+    y = H - 670
+    colors_t = [LINK, ACCENT, C_FAV, C_DONE, C_PLAN, C_READING, C_WATCHING,
+                 C_HOLD, MUTED]
+    max_t = main_types[0][1] if main_types else 1
+    BAR_X = 480
+    BAR_W = 480
+    for i, (name, cnt) in enumerate(main_types[:6]):
+        col = colors_t[i % len(colors_t)]
+        disp = name if len(name) <= 30 else name[:29] + "…"
+        txt(ax, 80, y, disp, size=22, color=TEXT, va='center')
+        bar_w = (cnt / max_t) * BAR_W
+        ax.add_patch(FancyBboxPatch((BAR_X, y - 12), BAR_W, 24,
+                     boxstyle="round,pad=0.02", linewidth=0,
+                     facecolor=BG2, zorder=2))
+        ax.add_patch(FancyBboxPatch((BAR_X, y - 12), bar_w, 24,
+                     boxstyle="round,pad=0.02", linewidth=0,
+                     facecolor=col, alpha=0.85, zorder=3))
+        txt(ax, W - 80, y, f"{cnt}", size=22, color=col, weight='bold',
+            ha='right', va='center', family='Liberation Mono')
+        y -= 44
+
+    # ---- нижний блок: папки закладок («Где лежат») ----
+    txt(ax, 80, y - 36, "Где лежат закладки", size=26, color=LINK,
+        weight='bold')
+    y -= 104
+    folders = c3.get('folder_counts') or {}
+    fcolors = [C_READING, C_FAV, C_DONE, LINK, ACCENT, C_PLAN, C_WATCHING,
+               C_HOLD, MUTED, "#7FB3D5", "#A3E4D7"]
+    for i, (name, cnt) in enumerate(list(folders.items())[:8]):
+        col = fcolors[i % len(fcolors)]
+        txt(ax, 80, y, f"{i + 1}.", size=20, color=MUTED, weight='bold',
+            va='center', family='Liberation Mono')
+        txt(ax, 140, y, name, size=20, color=TEXT, va='center')
+        txt(ax, W - 80, y, f"{cnt}", size=20, color=col, weight='bold',
+            ha='right', va='center', family='Liberation Mono')
+        y -= 40
+
+    card_badge(ax, 3)
+    footer(ax)
+    path = os.path.join(out_dir, "card_03_genres.png")
+    fig.savefig(path, dpi=100, facecolor=BG)
+    plt.close(fig)
+    return path
+
+
+def _card3_genres_legacy(out_dir):
+    """Старая карточка жанров — для старых файлов сбора, где жанры есть."""
     fig, ax = canvas()
     bg_glow(ax)
     c3 = _Ctx.stats['card3_genres']
@@ -563,9 +653,9 @@ def card6(out_dir):
     # вертикальный разделитель между двумя колонками (верхняя часть блока)
     col_mid = box_x + box_w / 2
     sep_top = box_y + box_h - 20
-    # горизонтальный разделитель над зоной общего итога лайков (поднят выше,
-    # чтобы не пересекать крупную цифру итога)
-    sum_y = box_y + 115
+    # горизонтальный разделитель над зоной общего итога лайков
+    # (итог опущен ниже — было тесно над разделителем)
+    sum_y = box_y + 78
     sep_bot = sum_y
     ax.plot([col_mid, col_mid], [sep_bot, sep_top],
             color=MUTED, alpha=0.25, linewidth=1, zorder=3)
@@ -621,14 +711,14 @@ def card6(out_dir):
         txt(ax, lk_x, box_y + box_h - 60, "нет лайков",
             size=16, color=MUTED, ha='center')
 
-    # ---- общий итог лайков (внизу блока, над разделителем) ----
+    # ---- общий итог лайков (внизу блока, над нижним краем) ----
     if v.get('sum', 0) > 0:
-        txt(ax, col_mid, sum_y - 30, fmt(v['sum']), size=32,
+        txt(ax, col_mid, sum_y - 34, fmt(v['sum']), size=32,
             color=LINK, weight='bold', ha='center', family='Liberation Mono')
-        txt(ax, col_mid, box_y + 18, "лайков за год",
+        txt(ax, col_mid, sum_y - 60, "лайков за год",
             size=14, color=MUTED, ha='center')
     else:
-        txt(ax, col_mid, box_y + 45, "нет лайков",
+        txt(ax, col_mid, sum_y - 30, "нет лайков",
             size=16, color=MUTED, ha='center')
 
     card_badge(ax, 6)
@@ -678,12 +768,22 @@ def card7(out_dir):
             weight='bold')
         y -= 150
         if mt.get('months_in_top', 0) > 0:
-            # одна сводная строка: «В топе N из M месяцев · лучшее X, худшее Y место»
+            # одна сводная строка: «В топе N из M месяцев · лучшее 1 место
+            # (окт 2025), худшее 42 место (мар 2026)»
+            best = mt.get('best_rank')
+            best_m = mt.get('best_month')
+            worst = mt.get('worst_rank')
+            worst_m = mt.get('worst_month')
             line = (f"В топе {mt['months_in_top']} из "
-                    f"{mt.get('total_months_checked', 0)} месяцев · "
-                    f"лучшее — {mt['best_rank']} место")
-            if mt.get('worst_rank') is not None:
-                line += f", худшее — {mt['worst_rank']}"
+                    f"{mt.get('total_months_checked', 0)} месяцев")
+            if best is not None:
+                line += f" · лучшее — {best} место"
+                if best_m:
+                    line += f" ({best_m})"
+            if worst is not None:
+                line += f", худшее — {worst}"
+                if worst_m:
+                    line += f" ({worst_m})"
             txt(ax, 100, y, line, size=18, color=TEXT)
             y -= 36
         else:
