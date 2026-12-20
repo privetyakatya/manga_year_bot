@@ -1,0 +1,15 @@
+# Railway config for the "Manga Year-in-Review" Telegram bot.
+# Railway auto-detects the Dockerfile in this directory.
+
+[deploy]
+# Long-polling bot: no public port needed. Railway will still give the
+# container a PORT env var, but the bot never binds to it.
+startCommand = "python bot.py"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
+
+# Healthcheck is optional for a polling bot; Railway watches the process
+# and restarts it if it exits. We keep the default.
+[deploy.healthcheck]
+# Disable HTTP healthcheck — there's no web server.
+httpHealthy = false
