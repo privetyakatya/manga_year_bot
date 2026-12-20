@@ -411,10 +411,14 @@ def compute_stats(bookmarks_data, tweets_data=None, profile_data=None,
     }
 
     # ============================================================
-    # CARD 3 — GENRES & AUTHORS
+    # CARD 3 — COLLECTION (форматы + статусы работ + папки закладок)
+    # Жанров на странице закладок нового дизайна нет, поэтому карточка
+    # «Жанры и авторы» заменена на «Коллекция»: из чего коллекция
+    # (типы работ), что по ним читается (онгоинги/завершённые) и как
+    # распределяются по папкам закладок.
     # ============================================================
-    genre_counter = Counter()
-    author_counter = Counter()
+    genre_counter = Counter()   # считается, если genres всё же есть
+    author_counter = Counter()  # (старые файлы сбора)
     for b in bookmarks:
         g = (b.get('genres') or '').strip()
         if not g:
@@ -431,6 +435,14 @@ def compute_stats(bookmarks_data, tweets_data=None, profile_data=None,
             if tag and len(tag) > 1:
                 genre_counter[tag] += 1
 
+    # статусы работ (бейджи в новом списке закладок)
+    work_status_counts = Counter(
+        b.get('work_status') or 'без статуса' for b in bookmarks)
+
+    # папки закладок (status_label)
+    folder_counts = Counter(
+        b.get('status_label') or 'без папки' for b in bookmarks)
+
     tag_counter = Counter()
     tags_present = bm_raw.get('tags') if isinstance(bm_raw, dict) else None
     if tags_present:
@@ -439,6 +451,7 @@ def compute_stats(bookmarks_data, tweets_data=None, profile_data=None,
                 tag_counter[t] += 1
 
     card3 = {
+        # старые поля оставлены для старых файлов с жанрами
         'top_genres': genre_counter.most_common(10),
         'top_authors': author_counter.most_common(5),
         'total_unique_genres': len(genre_counter),
@@ -446,6 +459,13 @@ def compute_stats(bookmarks_data, tweets_data=None, profile_data=None,
         'top_tags': tag_counter.most_common(8),
         'total_unique_tags': len(tag_counter),
         'tags_available': bool(tag_counter),
+        # новые поля карточки «Коллекция»
+        'genres_available': bool(genre_counter),
+        'by_type': dict(type_counts.most_common()),
+        'work_status_counts': dict(work_status_counts),
+        'folder_counts': dict(folder_counts.most_common()),
+        'total': len(bookmarks),
+        'rated': sum(1 for b in bookmarks if b.get('rating')),
     }
 
     # ============================================================
@@ -645,12 +665,30 @@ def compute_stats(bookmarks_data, tweets_data=None, profile_data=None,
     months_in_top = [p for p in top_in_range if p.get('in_top')]
     top_ranks = [p.get('rank') for p in months_in_top
                  if p.get('rank') is not None]
+
+    def month_label_short(m):
+        """«10-2025» → «окт 2025»."""
+        if not m:
+            return ''
+        mm, yyyy = (m.split('-') + ['', ''])[:2]
+        return f"{_MONTHS_RU_SHORT.get(mm, mm)} {yyyy}".strip()
+
+    best_entry = min(
+        (p for p in months_in_top if p.get('rank') is not None),
+        key=lambda p: p['rank'], default=None)
+    worst_entry = max(
+        (p for p in months_in_top if p.get('rank') is not None),
+        key=lambda p: p['rank'], default=None)
     top_summary = {
         'has_data': bool(top_periods_raw),
         'months_in_top': len(months_in_top),
         'total_months_checked': len(top_in_range),
         'best_rank': min(top_ranks) if top_ranks else None,
+        'best_month': month_label_short(best_entry.get('month'))
+            if best_entry else None,
         'worst_rank': max(top_ranks) if top_ranks else None,
+        'worst_month': month_label_short(worst_entry.get('month'))
+            if worst_entry else None,
         'months_with_rank': [
             {'month': p.get('month'), 'rank': p.get('rank')}
             for p in months_in_top if p.get('rank') is not None
@@ -663,12 +701,12 @@ def compute_stats(bookmarks_data, tweets_data=None, profile_data=None,
         n_thx = len(thanks_tweets)
         n_fav = len(favorites)
         n_votes = sum_votes
-        top_genre = genre_counter.most_common(1)[0][0] if genre_counter else 'разное'
         months_active = len(by_month)
         parts = []
         parts.append(f"За {months_active} месяцев — {n_bm} работ в закладках, "
                      f"{n_comm} комментариев и {n_thx} благодарностей.")
-        parts.append(f"Любимый жанр — {top_genre}.")
+        # «Любимый жанр» убрать: в новом дизайне сайта жанров в списке
+        # закладок нет, собирать их нечем.
         if n_fav > 0:
             parts.append(f"{n_fav} работ получили высшую оценку.")
         if n_votes > 0:
