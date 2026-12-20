@@ -19,11 +19,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the bot code, texts, and the collector scripts that /help sends out.
+# Copy the bot code, texts, and the collector files that the bot sends out.
 # NOTE: card_explanations.txt is a reference doc for the user, not used by
-# the bot at runtime, so it's intentionally NOT copied into the image.
-COPY bot.py compute_stats.py make_cards.py scrape_profile.py texts.py ./
-COPY collect_bookmarks_v6.js collect_tweets.js collect_profile.js collect_bookmarks_v6_bookmarklet.txt ./
+# the bot at runtime, so it is intentionally NOT copied into the image.
+COPY *.py *.js *.json *.html *.txt ./
 
 # BOT_TOKEN must be provided via the Railway dashboard / env.
 ENV PYTHONUNBUFFERED=1 \
