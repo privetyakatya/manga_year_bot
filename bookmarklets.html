@@ -3,86 +3,314 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Букмарклеты — Итоги года в манге</title>
+<title>Букмарклеты для бота «Итоги года в манге»</title>
 <style>
-  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 720px;
-         margin: 0 auto; padding: 24px 16px; color: #222; line-height: 1.55; }
-  h1 { font-size: clamp(1.4rem, 5vw, 1.9rem); }
-  .lead { color: #555; margin-bottom: 24px; }
-  .bm-card { border: 1px solid #e3e3e3; border-radius: 12px; padding: 18px 18px;
-             margin: 18px 0; background: #fafafa; }
-  .bm-card h3 { margin: 0 0 6px; font-size: 1.15rem; }
-  .desc { margin: 0 0 8px; color: #444; }
-  .page { margin: 0 0 14px; font-size: .9rem; color: #666; }
-  .page code { background: #eee; padding: 1px 5px; border-radius: 4px;
-               word-break: break-all; }
-  .bm-link { display: inline-block; background: #4a90d9; color: #fff !important;
-              padding: 10px 16px; border-radius: 8px; text-decoration: none;
-              font-weight: 600; cursor: grab; user-select: none; }
-  .bm-link:active { cursor: grabbing; }
-  details { margin-top: 12px; }
-  textarea { width: 100%; font-size: .7rem; font-family: monospace;
-              border: 1px solid #ddd; border-radius: 6px; padding: 8px;
-              word-break: break-all; }
-  ol { line-height: 1.8; }
-  .note { background: #fff8e1; border-left: 4px solid #ffc107; padding: 10px 14px;
-           border-radius: 6px; margin: 18px 0; font-size: .92rem; }
+  :root{
+    --ink:#1c2430; --muted:#5b6572; --line:#e3e7ec; --card:#fff;
+    --accent:#4a90d9; --accent-dark:#2f6fb0; --ok:#2e9e5b; --warn:#b98900;
+    --bg:#f4f6f9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+       font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+
+  header.hero{background:linear-gradient(135deg,#274b6d,#3a6ea5);color:#fff;
+              border-radius:16px;padding:28px 24px;margin-bottom:24px}
+  .hero h1{margin:0 0 8px;font-size:clamp(1.3rem,4.5vw,1.9rem);line-height:1.3}
+  .hero p{margin:0;opacity:.92}
+
+  h2.step{display:flex;align-items:center;gap:12px;margin:40px 0 12px;
+          font-size:1.35rem}
+  h2.step .num{flex:none;width:40px;height:40px;border-radius:50%;
+               background:var(--accent);color:#fff;display:flex;
+               align-items:center;justify-content:center;font-size:1.15rem;
+               font-weight:700}
+  h2.sub{font-size:1.1rem;margin:26px 0 10px;color:var(--ink)}
+  p{margin:.5em 0}
+  .muted{color:var(--muted)}
+  .small{font-size:.9rem}
+
+  .card{background:var(--card);border:1px solid var(--line);
+        border-radius:14px;padding:18px 20px;margin:14px 0}
+  .note{background:#fff8e1;border-left:4px solid var(--warn);
+        border-radius:8px;padding:12px 16px;margin:14px 0;font-size:.95rem}
+  .note.ok{background:#e9f7ef;border-left-color:var(--ok)}
+  .note.blue{background:#eaf2fb;border-left-color:var(--accent)}
+
+  ol.big{counter-reset:big;list-style:none;padding:0;margin:14px 0}
+  ol.big>li{counter-increment:big;position:relative;padding:6px 0 6px 52px;margin:8px 0}
+  ol.big>li::before{content:counter(big);position:absolute;left:0;top:8px;
+    width:34px;height:34px;border-radius:50%;background:#dff0ff;color:#1e5aa0;
+    display:flex;align-items:center;justify-content:center;font-weight:700}
+  ol.big>li b{display:block}
+  ul.dash{list-style:none;padding:0}
+  ul.dash li{padding:4px 0 4px 22px;position:relative}
+  ul.dash li::before{content:"—";position:absolute;left:0;color:var(--muted)}
+
+  code{background:#eef1f5;border:1px solid var(--line);border-radius:5px;
+       padding:1px 7px;font:0.92em/1.4 "SF Mono",Consolas,Menlo,monospace;
+       word-break:break-all}
+
+  /* мок-скрины */
+  .mock{border:1px solid #c9d1da;border-radius:12px;overflow:hidden;
+        margin:16px 0;background:#fff;box-shadow:0 2px 8px rgba(20,40,60,.08)}
+  .mock .cap{background:#f0f3f7;border-bottom:1px solid #dbe2e8;padding:6px 12px;
+             font-size:.8rem;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .cap .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .mock .body{padding:14px 16px}
+
+  /* скрин 1: панель закладок */
+  .bbar{display:flex;gap:8px;align-items:center;background:#e8ecf1;
+         border:1px solid #d3d9e0;border-radius:8px;padding:8px 10px;flex-wrap:wrap}
+  .bm{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #c4ccd4;
+      border-radius:6px;padding:5px 10px;font-size:.9rem;white-space:nowrap}
+  .bm.target{border:2px dashed #d33;position:relative}
+  .bm .ic{font-size:1rem}
+
+  /* скрин 2: страница закладок + оверлей прогресса */
+  .site{position:relative;background:#fbfcfe;border:1px solid #d3d9e0;
+         border-radius:8px;padding:12px}
+  .site .row{display:flex;gap:10px;align-items:center;padding:8px 6px;
+             border-bottom:1px solid #eef1f5;font-size:.9rem}
+  .row .cover{width:26px;height:36px;border-radius:3px;background:#c7d2de;flex:none}
+  .row .t{flex:1;background:#e5eaf0;border-radius:4px;padding:4px 10px}
+  .row .t.w70{width:70%}
+  .ovl{position:absolute;top:10px;right:10px;background:#1e2a38;color:#fff;
+        border-radius:10px;padding:8px 14px;font-size:.85rem;line-height:1.5;
+        box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .ovl .ttl{font-weight:700}
+
+  /* кнопки букмарклетов */
+  .bm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+           gap:14px;margin:18px 0}
+  .bm-card{background:#fff;border:1px solid var(--line);border-radius:14px;
+           padding:16px 18px}
+  .bm-card h3{margin:0 0 4px;font-size:1.05rem}
+  .bm-card .for{color:var(--muted);font-size:.85rem;margin-bottom:12px}
+  .bm-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);
+          color:#fff;padding:11px 18px;border-radius:9px;font-weight:600;
+          font-size:1rem;text-decoration:none;cursor:grab;user-select:none;
+          box-shadow:0 2px 6px rgba(42,90,140,.35)}
+  .bm-btn:active{cursor:grabbing}
+  .bm-btn.green{background:var(--ok)}
+  .hint{margin-top:10px;font-size:.85rem;color:var(--muted)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--accent-dark);font-size:.9rem}
+  textarea{width:100%;height:74px;margin-top:8px;font-size:.68rem;
+           font-family:Consolas,Menlo,monospace;border:1px solid var(--line);
+           border-radius:6px;padding:8px;word-break:break-all;background:#fafbfc}
+
+  .faq details{border-bottom:1px solid var(--line);padding:8px 2px}
+  .faq summary{font-weight:600}
+
+  footer{margin-top:40px;color:var(--muted);font-size:.85rem;text-align:center}
+
+  @media (max-width:640px){
+    ol.big>li{padding-left:44px}
+    ol.big>li::before{width:28px;height:28px;font-size:.9rem}
+    .ovl{font-size:.75rem;padding:6px 10px}
+  }
 </style>
 </head>
 <body>
-  <h1>📌 Букмарклеты для сбора данных</h1>
-  <p class="lead">Букмарклет — это кнопка-закладка в браузере. Один клик по ней
-  на нужной странице — и файл <code>.json</code> скачается сам. Браузеры
-  букмарклеты <b>не блокируют</b> (в отличие от вставки кода в консоль).</p>
+<div class="wrap">
 
-  <div class="note">
-    <b>Как установить (один раз):</b>
-    <ol style="margin:6px 0 0 18px; padding:0">
-      <li>Покажи панель закладок в браузере (Ctrl/Cmd+Shift+B).</li>
-      <li>Перетащи синюю кнопку ниже на панель закладок.</li>
-      <li>Готово — кнопка появилась в закладках.</li>
-    </ol>
-  </div>
+<header class="hero">
+  <h1>🔖 Букмарклеты для сбора данных</h1>
+  <p>Две кнопки, которые собирают твои закладки и комментарии в файлы
+     <code>bookmarks_ALL.json</code> и <code>tweets_ALL.json</code> для бота
+     «Итоги года в манге». Браузеры букмарклеты не блокируют — в отличие от
+     вставки кода в консоль.</p>
+</header>
 
-  <h2>1. Букмарклеты</h2>
-  
-    <div class="bm-card">
-      <h3>📚 Закладки — Итоги года</h3>
-      <p class="desc">Собрать закладки (MintManga/GroupLe)</p>
-      <p class="page">Открой страницу: <code>https://3.grouple.co/private/bookmarks</code></p>
-      <a href="javascript:(async%20function()%7Bconst%20sleep%3Dms%3D%3Enew%20Promise(r%3D%3EsetTimeout(r%2Cms))%3Bconst%20STANDARD_TABS%3D%5B%5B'WATCHING'%2C'%D0%92%20%D0%BF%D1%80%D0%BE%D1%86%D0%B5%D1%81%D1%81%D0%B5'%5D%2C%5B'USER_DEFINED'%2C'%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%201'%5D%2C%5B'USER_DEFINED_TWO'%2C'%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%202'%5D%2C%5B'USER_DEFINED_THREE'%2C'%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%203'%5D%2C%5B'REVIEWING'%2C'%D0%9F%D0%B5%D1%80%D0%B5%D1%81%D0%BC%D0%B0%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D1%8E'%5D%2C%5B'PLANED'%2C'%D0%92%20%D0%BF%D0%BB%D0%B0%D0%BD%D0%B0%D1%85'%5D%2C%5B'ON_HOLD'%2C'%D0%9E%D1%82%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%BE'%5D%2C%5B'COMPLETED'%2C'%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%BE'%5D%2C%5B'FAVORITE'%2C'%D0%9B%D1%8E%D0%B1%D0%B8%D0%BC%D0%BE%D0%B5'%5D%2C%5B'DROPPED'%2C'%D0%91%D1%80%D0%BE%D1%88%D0%B5%D0%BD%D0%BE'%5D%2C%5D%3Bconst%20tabLabels%3D%7B%7D%3Bfor(const%5Bcode%2Cfallback%5Dof%20STANDARD_TABS)%7Bconst%20navEl%3Ddocument.querySelector('.bookmark-nav-'%2Bcode)%3BtabLabels%5Bcode%5D%3DnavEl%3FnavEl.textContent.trim()%3Afallback%3B%7Dconsole.log('Discovered%20tab%20labels%3A'%2CtabLabels)%3Blet%20avatar%3Dnull%3Blet%20username%3D'user'%3Btry%7Bconst%20nameEl%3Ddocument.querySelector('.user-name%2C%20.username%2C%20%5Bclass*%3D%22user-name%22%5D')%3Bif(nameEl)username%3DnameEl.textContent.trim()%3Bconst%20titleMatch%3Ddocument.title.match(%2F(.%2B%3F)%5Cs*%5B-%E2%80%93%E2%80%94%5D%2F)%3Bif(titleMatch%26%26titleMatch%5B1%5D.trim()!%3D%3D'GroupLe')username%3DtitleMatch%5B1%5D.trim()%3Bconst%20avImg%3Ddocument.querySelector('img.user-avatar%2C%20.avatar%20img%2C%20img%5Balt%5E%3D%22avatar%22%5D')%3Bif(avImg%26%26avImg.src)%7Bavatar%3DavImg.src%3Bconsole.log('%E2%9C%93%20Avatar%20URL%20captured%3A'%2Cavatar)%3B%7D%7Dcatch(e)%7Bconsole.warn('Avatar%20collection%20failed%3A'%2Ce.message)%3B%7Dconst%20all%3D%5B%5D%3Bconst%20seenIds%3Dnew%20Set()%3Bfunction%20parseCurrentPage(status_code%2Cstatus_label%2Cpage)%7Bconst%20rows%3Ddocument.querySelectorAll('table%20tr.bookmark-row')%3Blet%20added%3D0%3Brows.forEach(r%3D%3E%7Bconst%20bid%3D(r.id%7C%7C'').replace('b'%2C'')%3Bif(!bid%7C%7CseenIds.has(bid))return%3Bconst%20titleLink%3Dr.querySelector('td%3Anth-of-type(2)%20a.site-element%2C%20td%3Anth-of-type(2)%20a%5Btitle%5D')%3Bconst%20title%3DtitleLink%3F(titleLink.getAttribute('title')%7C%7CtitleLink.textContent.trim())%3A''%3Bconst%20url%3DtitleLink%3FtitleLink.href%3A''%3Bconst%20typeBadge%3Dr.querySelector('td%3Anth-of-type(2)%20.badge')%3Bconst%20type%3DtypeBadge%3FtypeBadge.textContent.trim()%3A''%3Bconst%20chapLink%3Dr.querySelector('td%20a.chapter-link')%3Bconst%20chap%3DchapLink%3FchapLink.textContent.trim()%3Anull%3Bconst%20starsFill%3Dr.querySelector('.bookmark-row-stars-fill')%3Blet%20rating%3Dnull%3Bif(starsFill)%7Bconst%20m%3D(starsFill.getAttribute('style')%7C%7C'').match(%2Fwidth%3A%5Cs*(%5Cd%2B)%25%2F)%3Bif(m)rating%3DMath.round(parseInt(m%5B1%5D)%2F20*10)%2F10%3B%7Dconst%20shot%3Dr.querySelector('a.screenshot')%3Bconst%20genres%3Dshot%3F(shot.getAttribute('data-desc')%7C%7C'')%3A''%3Blet%20work_status%3Dnull%3Bif(titleLink)%7Bconst%20cellText%3DtitleLink.closest('td').textContent%3Bif(%2F%D0%97%D0%B0%D0%B2%D0%B5%D1%80%D1%88%5B%D1%91%D0%B5%5D%D0%BD%7C%D0%92%D1%8B%D0%BF%D1%83%D1%81%D0%BA%20%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%2F.test(cellText))work_status%3D'%D0%97%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D1%91%D0%BD'%3Belse%20if(%2F%D0%BE%D0%BD%D0%B3%D0%BE%D0%B8%D0%BD%D0%B3%7C%D0%B2%D1%8B%D1%85%D0%BE%D0%B4%D0%B8%D1%82%2Fi.test(cellText))work_status%3D'%D0%9E%D0%BD%D0%B3%D0%BE%D0%B8%D0%BD%D0%B3'%3B%7DseenIds.add(bid)%3Ball.push(%7Bbookmark_id%3Abid%2Ctitle%2Ctype%2Curl%2Ccurrent_chapter%3Achap%2Crating%2Cgenres%2Cstatus_code%2Cstatus_label%2Cwork_status%2Cpage%7D)%3Badded%2B%2B%3B%7D)%3Breturn%20added%3B%7Dfunction%20getTabTotal()%7Bconst%20blocks%3Ddocument.querySelectorAll('.pagination-block')%3Bfor(const%20b%20of%20blocks)%7Bconst%20txt%3D(b.textContent%7C%7C'').replace(%2F%5Cs%2B%2Fg%2C'%20').trim()%3Bconst%20m%3Dtxt.match(%2F%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%5Cs%2B(%5Cd%2B)%2Fi)%3Bif(m)return%20parseInt(m%5B1%5D)%3B%7Dreturn%20null%3B%7Dfunction%20getMaxPage()%7Bconst%20total%3DgetTabTotal()%3Bif(total%26%26total%3E0)return%20Math.ceil(total%2F50)%3Bconst%20steps%3D%5B...document.querySelectorAll('.step')%5D.map(s%3D%3EparseInt(s.textContent)).filter(n%3D%3E!isNaN(n)%26%26n%3E0)%3Breturn%20steps.length%3FMath.max(...steps)%3A1%3B%7Dasync%20function%20waitForRows(timeoutMs)%7Bconst%20start%3DDate.now()%3Blet%20lastCount%3D-1%2CstableSince%3D0%3Bwhile(Date.now()-start%3CtimeoutMs)%7Bconst%20n%3Ddocument.querySelectorAll('table%20tr.bookmark-row').length%3Bif(n%3E0)%7Bif(n%3D%3D%3DlastCount)%7BstableSince%2B%3D200%3Bif(stableSince%3E%3D500)return%20n%3B%7Delse%7BstableSince%3D0%3B%7DlastCount%3Dn%3B%7Dawait%20sleep(200)%3B%7Dreturn%20document.querySelectorAll('table%20tr.bookmark-row').length%3B%7Dasync%20function%20loadPage(pageNo)%7Bconst%20idx%3DpageNo-1%3Bfor(let%20attempt%3D1%3Battempt%3C%3D2%3Battempt%2B%2B)%7Brm_h.mainBookmarksList.changePage(idx)%3Bconst%20n%3Dawait%20waitForRows(8000)%3Bif(n%3E0)return%7Bok%3Atrue%2Crows%3An%7D%3Bif(attempt%3D%3D%3D1)await%20sleep(1000)%3B%7Dreturn%7Bok%3Afalse%2Crows%3A0%7D%3B%7Dasync%20function%20switchTab(code%2Clabel)%7Bfor(let%20attempt%3D1%3Battempt%3C%3D4%3Battempt%2B%2B)%7Btry%7Brm_h.mainBookmarksList.changeStatusTab(code)%3Bawait%20sleep(1500%2Battempt*600)%3Bconst%20n%3Dawait%20waitForRows(8000)%3Bif(n%3E0)return%7Bok%3Atrue%7D%3B%7Dcatch(e)%7Bconsole.warn(%60%20changeStatusTab%20threw%3A%20%24%7Be.message%7D%60)%3B%7Dif(attempt%3C4)%7Bconsole.warn(%60%20%5B%D0%BF%D0%BE%D0%BF%D1%8B%D1%82%D0%BA%D0%B0%20%24%7Battempt%7D%2F4%5D%20'%24%7Blabel%7D'%20%D0%BD%D0%B5%20%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%B0%2C%20%D0%B6%D0%B4%D1%91%D0%BC%E2%80%A6%60)%3Bawait%20sleep(1500)%3B%7D%7Dreturn%7Bok%3Afalse%7D%3B%7Dasync%20function%20collectTab(code%2Clabel)%7Bconst%20sw%3Dawait%20switchTab(code%2Clabel)%3Bif(!sw.ok)%7Bconsole.warn(%60%20%E2%9C%97%20%D0%BD%D0%B5%20%D1%83%D0%B4%D0%B0%D0%BB%D0%BE%D1%81%D1%8C%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20'%24%7Blabel%7D'%60)%3Breturn%200%3B%7Dconst%20total%3DgetTabTotal()%3Bconst%20maxPage%3DgetMaxPage()%3Bconsole.log(%60%20'%24%7Blabel%7D'%3A%20%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%3D%24%7Btotal%7D%2C%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%3D%24%7BmaxPage%7D%60)%3Blet%20tabCount%3DparseCurrentPage(code%2Clabel%2C1)%3Bconsole.log(%60%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%201%3A%20%2B%24%7BtabCount%7D%60)%3Bfor(let%20pageNo%3D2%3BpageNo%3C%3DmaxPage%3BpageNo%2B%2B)%7Bconst%20res%3Dawait%20loadPage(pageNo)%3Bif(!res.ok)%7Bconsole.warn(%60%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%20%24%7BpageNo%7D%3A%20%D0%BF%D1%83%D1%81%D1%82%D0%BE%20%E2%80%94%20%D1%81%D1%82%D0%BE%D0%BF%60)%3Bbreak%3B%7Dconst%20added%3DparseCurrentPage(code%2Clabel%2CpageNo)%3BtabCount%2B%3Dadded%3Bif(pageNo%253%3D%3D%3D0%7C%7CpageNo%3D%3D%3DmaxPage)%7Bconsole.log(%60%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%20%24%7BpageNo%7D%2F%24%7BmaxPage%7D%3A%20%2B%24%7Badded%7D%20(%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%20%24%7BtabCount%7D)%60)%3B%7D%7Dconsole.log(%60%20%E2%86%92%20'%24%7Blabel%7D'%3A%20%24%7BtabCount%7D%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%60)%3Breturn%20tabCount%3B%7Dconst%20failedTabs%3D%5B%5D%3Blet%20tabIdx%3D0%3Bfor(const%5Bcode%2CfallbackLabel%5Dof%20STANDARD_TABS)%7BtabIdx%2B%2B%3Bconst%20label%3DtabLabels%5Bcode%5D%3Bconsole.log(%60%5Cn%5B%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%20%24%7BtabIdx%7D%2F%24%7BSTANDARD_TABS.length%7D%5D%20%24%7Blabel%7D%20(%24%7Bcode%7D)%60)%3Bconst%20count%3Dawait%20collectTab(code%2Clabel)%3Bif(count%3D%3D%3D0)%7Bconsole.warn(%60%20%E2%9A%A0%20'%24%7Blabel%7D'%20%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%200%20%E2%80%94%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%B8%D0%BC%20%D0%B2%D0%BE%20%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%BC%20%D0%BF%D1%80%D0%BE%D1%85%D0%BE%D0%B4%D0%B5%60)%3BfailedTabs.push(%5Bcode%2Clabel%5D)%3B%7D%7Dif(failedTabs.length%3E0)%7Bconsole.log(%60%5Cn%3D%3D%3D%20%D0%9F%D0%9E%D0%92%D0%A2%D0%9E%D0%A0%3A%20%24%7BfailedTabs.length%7D%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA(%D0%B8)%20%3D%3D%3D%60)%3Bfor(const%5Bcode%2Clabel%5Dof%20failedTabs)%7Bconsole.log(%60%5Cn%5B%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%5D%20%24%7Blabel%7D%20(%24%7Bcode%7D)%60)%3Bawait%20sleep(2000)%3Bawait%20collectTab(code%2Clabel)%3B%7D%7Dconst%20dedup%3Dall.filter((it%2Ci%2Carr)%3D%3Earr.findIndex(x%3D%3Ex.bookmark_id%3D%3D%3Dit.bookmark_id)%3D%3D%3Di)%3Bconst%20payload%3D%7Busername%2Cavatar%2Ctotal%3Adedup.length%2Citems%3Adedup%7D%3Bconst%20blob%3Dnew%20Blob(%5BJSON.stringify(payload%2Cnull%2C2)%5D%2C%7Btype%3A'application%2Fjson'%7D)%3Bconst%20a%3Ddocument.createElement('a')%3Ba.href%3DURL.createObjectURL(blob)%3Ba.download%3D'bookmarks_ALL.json'%3Ba.click()%3Bconst%20byStatus%3D%7B%7D%3Bdedup.forEach(it%3D%3E%7BbyStatus%5Bit.status_label%7C%7C'%3F'%5D%3D(byStatus%5Bit.status_label%7C%7C'%3F'%5D%7C%7C0)%2B1%3B%7D)%3Bconsole.log('%5Cn%3D%3D%3D%20%D0%93%D0%9E%D0%A2%D0%9E%D0%92%D0%9E%20%3D%3D%3D')%3Bconsole.log('%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%3A'%2Cdedup.length)%3Bconsole.log('%D0%9F%D0%BE%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%D0%BC%3A'%2CbyStatus)%3Bconsole.log('%D0%90%D0%B2%D0%B0%D1%82%D0%B0%D1%80%3A'%2Cavatar%3F'%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%87%D0%B5%D0%BD'%3A'%D0%BD%D0%B5%20%D0%BD%D0%B0%D0%B9%D0%B4%D0%B5%D0%BD')%3Bconsole.log('%D0%A4%D0%B0%D0%B9%D0%BB%20bookmarks_ALL.json%20%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D0%BD.')%3Btry%7Brm_h.mainBookmarksList.changeStatusTab('ALL')%3Bawait%20sleep(2000)%3Bconst%20expected%3DgetTabTotal()%3Bif(expected)%7Bconsole.log(%60%D0%9D%D0%B0%20%D1%81%D0%B0%D0%B9%D1%82%D0%B5%20%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%3A%20%24%7Bexpected%7D%60)%3Bif(dedup.length%3Cexpected)%7Bconsole.warn(%60%E2%9A%A0%20%D0%A1%D0%9E%D0%91%D0%A0%D0%90%D0%9D%D0%9E%20%24%7Bdedup.length%7D%20%D0%98%D0%97%20%24%7Bexpected%7D!%20%D0%9D%D0%B5%20%D1%85%D0%B2%D0%B0%D1%82%D0%B0%D0%B5%D1%82%20%24%7Bexpected%20-%20dedup.length%7D.%60)%3Bconsole.warn('%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D1%82%D0%B8%20%D1%81%D0%BA%D1%80%D0%B8%D0%BF%D1%82%20%E2%80%94%20%D0%BD%D0%B5%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D1%8E%D1%89%D0%B8%D0%B5%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8%20%D1%81%D0%BE%D0%B1%D0%B5%D1%80%D1%83%D1%82%D1%81%D1%8F%20(%D0%B4%D1%83%D0%B1%D0%BB%D0%B8%20%D0%BD%D0%B5%20%D0%BF%D0%BE%D1%8F%D0%B2%D1%8F%D1%82%D1%81%D1%8F).')%3B%7Delse%20if(dedup.length%3Eexpected)%7Bconsole.log(%60%E2%9C%93%20%D0%A1%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%20%24%7Bdedup.length%7D%20(%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5%20%24%7Bexpected%7D%20%E2%80%94%20%D0%B5%D1%81%D1%82%D1%8C%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D0%B2%20%D0%BD%D0%B5%D1%81%D0%BA%D0%BE%D0%BB%D1%8C%D0%BA%D0%B8%D1%85%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%D1%85%2C%20%D1%8D%D1%82%D0%BE%20%D0%BD%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE).%60)%3B%7Delse%7Bconsole.log('%E2%9C%93%20%D0%92%D1%81%D0%B5%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8%20%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D1%8B.')%3B%7D%7D%7Dcatch(e)%7B%7D%7D)()%3B" class="bm-link" onclick="return false">📌 Перетащи меня на панель закладок</a>
-      <details><summary>или скопируй код букмарклета</summary>
-        <textarea readonly rows="3" onclick="this.select()">javascript:(async%20function()%7Bconst%20sleep%3Dms%3D%3Enew%20Promise(r%3D%3EsetTimeout(r%2Cms))%3Bconst%20STANDARD_TABS%3D%5B%5B&#x27;WATCHING&#x27;%2C&#x27;%D0%92%20%D0%BF%D1%80%D0%BE%D1%86%D0%B5%D1%81%D1%81%D0%B5&#x27;%5D%2C%5B&#x27;USER_DEFINED&#x27;%2C&#x27;%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%201&#x27;%5D%2C%5B&#x27;USER_DEFINED_TWO&#x27;%2C&#x27;%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%202&#x27;%5D%2C%5B&#x27;USER_DEFINED_THREE&#x27;%2C&#x27;%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%203&#x27;%5D%2C%5B&#x27;REVIEWING&#x27;%2C&#x27;%D0%9F%D0%B5%D1%80%D0%B5%D1%81%D0%BC%D0%B0%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D1%8E&#x27;%5D%2C%5B&#x27;PLANED&#x27;%2C&#x27;%D0%92%20%D0%BF%D0%BB%D0%B0%D0%BD%D0%B0%D1%85&#x27;%5D%2C%5B&#x27;ON_HOLD&#x27;%2C&#x27;%D0%9E%D1%82%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%BE&#x27;%5D%2C%5B&#x27;COMPLETED&#x27;%2C&#x27;%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%BE&#x27;%5D%2C%5B&#x27;FAVORITE&#x27;%2C&#x27;%D0%9B%D1%8E%D0%B1%D0%B8%D0%BC%D0%BE%D0%B5&#x27;%5D%2C%5B&#x27;DROPPED&#x27;%2C&#x27;%D0%91%D1%80%D0%BE%D1%88%D0%B5%D0%BD%D0%BE&#x27;%5D%2C%5D%3Bconst%20tabLabels%3D%7B%7D%3Bfor(const%5Bcode%2Cfallback%5Dof%20STANDARD_TABS)%7Bconst%20navEl%3Ddocument.querySelector(&#x27;.bookmark-nav-&#x27;%2Bcode)%3BtabLabels%5Bcode%5D%3DnavEl%3FnavEl.textContent.trim()%3Afallback%3B%7Dconsole.log(&#x27;Discovered%20tab%20labels%3A&#x27;%2CtabLabels)%3Blet%20avatar%3Dnull%3Blet%20username%3D&#x27;user&#x27;%3Btry%7Bconst%20nameEl%3Ddocument.querySelector(&#x27;.user-name%2C%20.username%2C%20%5Bclass*%3D%22user-name%22%5D&#x27;)%3Bif(nameEl)username%3DnameEl.textContent.trim()%3Bconst%20titleMatch%3Ddocument.title.match(%2F(.%2B%3F)%5Cs*%5B-%E2%80%93%E2%80%94%5D%2F)%3Bif(titleMatch%26%26titleMatch%5B1%5D.trim()!%3D%3D&#x27;GroupLe&#x27;)username%3DtitleMatch%5B1%5D.trim()%3Bconst%20avImg%3Ddocument.querySelector(&#x27;img.user-avatar%2C%20.avatar%20img%2C%20img%5Balt%5E%3D%22avatar%22%5D&#x27;)%3Bif(avImg%26%26avImg.src)%7Bavatar%3DavImg.src%3Bconsole.log(&#x27;%E2%9C%93%20Avatar%20URL%20captured%3A&#x27;%2Cavatar)%3B%7D%7Dcatch(e)%7Bconsole.warn(&#x27;Avatar%20collection%20failed%3A&#x27;%2Ce.message)%3B%7Dconst%20all%3D%5B%5D%3Bconst%20seenIds%3Dnew%20Set()%3Bfunction%20parseCurrentPage(status_code%2Cstatus_label%2Cpage)%7Bconst%20rows%3Ddocument.querySelectorAll(&#x27;table%20tr.bookmark-row&#x27;)%3Blet%20added%3D0%3Brows.forEach(r%3D%3E%7Bconst%20bid%3D(r.id%7C%7C&#x27;&#x27;).replace(&#x27;b&#x27;%2C&#x27;&#x27;)%3Bif(!bid%7C%7CseenIds.has(bid))return%3Bconst%20titleLink%3Dr.querySelector(&#x27;td%3Anth-of-type(2)%20a.site-element%2C%20td%3Anth-of-type(2)%20a%5Btitle%5D&#x27;)%3Bconst%20title%3DtitleLink%3F(titleLink.getAttribute(&#x27;title&#x27;)%7C%7CtitleLink.textContent.trim())%3A&#x27;&#x27;%3Bconst%20url%3DtitleLink%3FtitleLink.href%3A&#x27;&#x27;%3Bconst%20typeBadge%3Dr.querySelector(&#x27;td%3Anth-of-type(2)%20.badge&#x27;)%3Bconst%20type%3DtypeBadge%3FtypeBadge.textContent.trim()%3A&#x27;&#x27;%3Bconst%20chapLink%3Dr.querySelector(&#x27;td%20a.chapter-link&#x27;)%3Bconst%20chap%3DchapLink%3FchapLink.textContent.trim()%3Anull%3Bconst%20starsFill%3Dr.querySelector(&#x27;.bookmark-row-stars-fill&#x27;)%3Blet%20rating%3Dnull%3Bif(starsFill)%7Bconst%20m%3D(starsFill.getAttribute(&#x27;style&#x27;)%7C%7C&#x27;&#x27;).match(%2Fwidth%3A%5Cs*(%5Cd%2B)%25%2F)%3Bif(m)rating%3DMath.round(parseInt(m%5B1%5D)%2F20*10)%2F10%3B%7Dconst%20shot%3Dr.querySelector(&#x27;a.screenshot&#x27;)%3Bconst%20genres%3Dshot%3F(shot.getAttribute(&#x27;data-desc&#x27;)%7C%7C&#x27;&#x27;)%3A&#x27;&#x27;%3Blet%20work_status%3Dnull%3Bif(titleLink)%7Bconst%20cellText%3DtitleLink.closest(&#x27;td&#x27;).textContent%3Bif(%2F%D0%97%D0%B0%D0%B2%D0%B5%D1%80%D1%88%5B%D1%91%D0%B5%5D%D0%BD%7C%D0%92%D1%8B%D0%BF%D1%83%D1%81%D0%BA%20%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%2F.test(cellText))work_status%3D&#x27;%D0%97%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D1%91%D0%BD&#x27;%3Belse%20if(%2F%D0%BE%D0%BD%D0%B3%D0%BE%D0%B8%D0%BD%D0%B3%7C%D0%B2%D1%8B%D1%85%D0%BE%D0%B4%D0%B8%D1%82%2Fi.test(cellText))work_status%3D&#x27;%D0%9E%D0%BD%D0%B3%D0%BE%D0%B8%D0%BD%D0%B3&#x27;%3B%7DseenIds.add(bid)%3Ball.push(%7Bbookmark_id%3Abid%2Ctitle%2Ctype%2Curl%2Ccurrent_chapter%3Achap%2Crating%2Cgenres%2Cstatus_code%2Cstatus_label%2Cwork_status%2Cpage%7D)%3Badded%2B%2B%3B%7D)%3Breturn%20added%3B%7Dfunction%20getTabTotal()%7Bconst%20blocks%3Ddocument.querySelectorAll(&#x27;.pagination-block&#x27;)%3Bfor(const%20b%20of%20blocks)%7Bconst%20txt%3D(b.textContent%7C%7C&#x27;&#x27;).replace(%2F%5Cs%2B%2Fg%2C&#x27;%20&#x27;).trim()%3Bconst%20m%3Dtxt.match(%2F%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%5Cs%2B(%5Cd%2B)%2Fi)%3Bif(m)return%20parseInt(m%5B1%5D)%3B%7Dreturn%20null%3B%7Dfunction%20getMaxPage()%7Bconst%20total%3DgetTabTotal()%3Bif(total%26%26total%3E0)return%20Math.ceil(total%2F50)%3Bconst%20steps%3D%5B...document.querySelectorAll(&#x27;.step&#x27;)%5D.map(s%3D%3EparseInt(s.textContent)).filter(n%3D%3E!isNaN(n)%26%26n%3E0)%3Breturn%20steps.length%3FMath.max(...steps)%3A1%3B%7Dasync%20function%20waitForRows(timeoutMs)%7Bconst%20start%3DDate.now()%3Blet%20lastCount%3D-1%2CstableSince%3D0%3Bwhile(Date.now()-start%3CtimeoutMs)%7Bconst%20n%3Ddocument.querySelectorAll(&#x27;table%20tr.bookmark-row&#x27;).length%3Bif(n%3E0)%7Bif(n%3D%3D%3DlastCount)%7BstableSince%2B%3D200%3Bif(stableSince%3E%3D500)return%20n%3B%7Delse%7BstableSince%3D0%3B%7DlastCount%3Dn%3B%7Dawait%20sleep(200)%3B%7Dreturn%20document.querySelectorAll(&#x27;table%20tr.bookmark-row&#x27;).length%3B%7Dasync%20function%20loadPage(pageNo)%7Bconst%20idx%3DpageNo-1%3Bfor(let%20attempt%3D1%3Battempt%3C%3D2%3Battempt%2B%2B)%7Brm_h.mainBookmarksList.changePage(idx)%3Bconst%20n%3Dawait%20waitForRows(8000)%3Bif(n%3E0)return%7Bok%3Atrue%2Crows%3An%7D%3Bif(attempt%3D%3D%3D1)await%20sleep(1000)%3B%7Dreturn%7Bok%3Afalse%2Crows%3A0%7D%3B%7Dasync%20function%20switchTab(code%2Clabel)%7Bfor(let%20attempt%3D1%3Battempt%3C%3D4%3Battempt%2B%2B)%7Btry%7Brm_h.mainBookmarksList.changeStatusTab(code)%3Bawait%20sleep(1500%2Battempt*600)%3Bconst%20n%3Dawait%20waitForRows(8000)%3Bif(n%3E0)return%7Bok%3Atrue%7D%3B%7Dcatch(e)%7Bconsole.warn(%60%20changeStatusTab%20threw%3A%20%24%7Be.message%7D%60)%3B%7Dif(attempt%3C4)%7Bconsole.warn(%60%20%5B%D0%BF%D0%BE%D0%BF%D1%8B%D1%82%D0%BA%D0%B0%20%24%7Battempt%7D%2F4%5D%20&#x27;%24%7Blabel%7D&#x27;%20%D0%BD%D0%B5%20%D0%B3%D0%BE%D1%82%D0%BE%D0%B2%D0%B0%2C%20%D0%B6%D0%B4%D1%91%D0%BC%E2%80%A6%60)%3Bawait%20sleep(1500)%3B%7D%7Dreturn%7Bok%3Afalse%7D%3B%7Dasync%20function%20collectTab(code%2Clabel)%7Bconst%20sw%3Dawait%20switchTab(code%2Clabel)%3Bif(!sw.ok)%7Bconsole.warn(%60%20%E2%9C%97%20%D0%BD%D0%B5%20%D1%83%D0%B4%D0%B0%D0%BB%D0%BE%D1%81%D1%8C%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BA%D0%BB%D1%8E%D1%87%D0%B8%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20&#x27;%24%7Blabel%7D&#x27;%60)%3Breturn%200%3B%7Dconst%20total%3DgetTabTotal()%3Bconst%20maxPage%3DgetMaxPage()%3Bconsole.log(%60%20&#x27;%24%7Blabel%7D&#x27;%3A%20%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%3D%24%7Btotal%7D%2C%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%3D%24%7BmaxPage%7D%60)%3Blet%20tabCount%3DparseCurrentPage(code%2Clabel%2C1)%3Bconsole.log(%60%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%201%3A%20%2B%24%7BtabCount%7D%60)%3Bfor(let%20pageNo%3D2%3BpageNo%3C%3DmaxPage%3BpageNo%2B%2B)%7Bconst%20res%3Dawait%20loadPage(pageNo)%3Bif(!res.ok)%7Bconsole.warn(%60%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%20%24%7BpageNo%7D%3A%20%D0%BF%D1%83%D1%81%D1%82%D0%BE%20%E2%80%94%20%D1%81%D1%82%D0%BE%D0%BF%60)%3Bbreak%3B%7Dconst%20added%3DparseCurrentPage(code%2Clabel%2CpageNo)%3BtabCount%2B%3Dadded%3Bif(pageNo%253%3D%3D%3D0%7C%7CpageNo%3D%3D%3DmaxPage)%7Bconsole.log(%60%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%20%24%7BpageNo%7D%2F%24%7BmaxPage%7D%3A%20%2B%24%7Badded%7D%20(%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%20%24%7BtabCount%7D)%60)%3B%7D%7Dconsole.log(%60%20%E2%86%92%20&#x27;%24%7Blabel%7D&#x27;%3A%20%24%7BtabCount%7D%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%60)%3Breturn%20tabCount%3B%7Dconst%20failedTabs%3D%5B%5D%3Blet%20tabIdx%3D0%3Bfor(const%5Bcode%2CfallbackLabel%5Dof%20STANDARD_TABS)%7BtabIdx%2B%2B%3Bconst%20label%3DtabLabels%5Bcode%5D%3Bconsole.log(%60%5Cn%5B%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%20%24%7BtabIdx%7D%2F%24%7BSTANDARD_TABS.length%7D%5D%20%24%7Blabel%7D%20(%24%7Bcode%7D)%60)%3Bconst%20count%3Dawait%20collectTab(code%2Clabel)%3Bif(count%3D%3D%3D0)%7Bconsole.warn(%60%20%E2%9A%A0%20&#x27;%24%7Blabel%7D&#x27;%20%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%200%20%E2%80%94%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%B8%D0%BC%20%D0%B2%D0%BE%20%D0%B2%D1%82%D0%BE%D1%80%D0%BE%D0%BC%20%D0%BF%D1%80%D0%BE%D1%85%D0%BE%D0%B4%D0%B5%60)%3BfailedTabs.push(%5Bcode%2Clabel%5D)%3B%7D%7Dif(failedTabs.length%3E0)%7Bconsole.log(%60%5Cn%3D%3D%3D%20%D0%9F%D0%9E%D0%92%D0%A2%D0%9E%D0%A0%3A%20%24%7BfailedTabs.length%7D%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA(%D0%B8)%20%3D%3D%3D%60)%3Bfor(const%5Bcode%2Clabel%5Dof%20failedTabs)%7Bconsole.log(%60%5Cn%5B%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%5D%20%24%7Blabel%7D%20(%24%7Bcode%7D)%60)%3Bawait%20sleep(2000)%3Bawait%20collectTab(code%2Clabel)%3B%7D%7Dconst%20dedup%3Dall.filter((it%2Ci%2Carr)%3D%3Earr.findIndex(x%3D%3Ex.bookmark_id%3D%3D%3Dit.bookmark_id)%3D%3D%3Di)%3Bconst%20payload%3D%7Busername%2Cavatar%2Ctotal%3Adedup.length%2Citems%3Adedup%7D%3Bconst%20blob%3Dnew%20Blob(%5BJSON.stringify(payload%2Cnull%2C2)%5D%2C%7Btype%3A&#x27;application%2Fjson&#x27;%7D)%3Bconst%20a%3Ddocument.createElement(&#x27;a&#x27;)%3Ba.href%3DURL.createObjectURL(blob)%3Ba.download%3D&#x27;bookmarks_ALL.json&#x27;%3Ba.click()%3Bconst%20byStatus%3D%7B%7D%3Bdedup.forEach(it%3D%3E%7BbyStatus%5Bit.status_label%7C%7C&#x27;%3F&#x27;%5D%3D(byStatus%5Bit.status_label%7C%7C&#x27;%3F&#x27;%5D%7C%7C0)%2B1%3B%7D)%3Bconsole.log(&#x27;%5Cn%3D%3D%3D%20%D0%93%D0%9E%D0%A2%D0%9E%D0%92%D0%9E%20%3D%3D%3D&#x27;)%3Bconsole.log(&#x27;%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%3A&#x27;%2Cdedup.length)%3Bconsole.log(&#x27;%D0%9F%D0%BE%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%D0%BC%3A&#x27;%2CbyStatus)%3Bconsole.log(&#x27;%D0%90%D0%B2%D0%B0%D1%82%D0%B0%D1%80%3A&#x27;%2Cavatar%3F&#x27;%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%87%D0%B5%D0%BD&#x27;%3A&#x27;%D0%BD%D0%B5%20%D0%BD%D0%B0%D0%B9%D0%B4%D0%B5%D0%BD&#x27;)%3Bconsole.log(&#x27;%D0%A4%D0%B0%D0%B9%D0%BB%20bookmarks_ALL.json%20%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D0%BD.&#x27;)%3Btry%7Brm_h.mainBookmarksList.changeStatusTab(&#x27;ALL&#x27;)%3Bawait%20sleep(2000)%3Bconst%20expected%3DgetTabTotal()%3Bif(expected)%7Bconsole.log(%60%D0%9D%D0%B0%20%D1%81%D0%B0%D0%B9%D1%82%D0%B5%20%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%3A%20%24%7Bexpected%7D%60)%3Bif(dedup.length%3Cexpected)%7Bconsole.warn(%60%E2%9A%A0%20%D0%A1%D0%9E%D0%91%D0%A0%D0%90%D0%9D%D0%9E%20%24%7Bdedup.length%7D%20%D0%98%D0%97%20%24%7Bexpected%7D!%20%D0%9D%D0%B5%20%D1%85%D0%B2%D0%B0%D1%82%D0%B0%D0%B5%D1%82%20%24%7Bexpected%20-%20dedup.length%7D.%60)%3Bconsole.warn(&#x27;%20%D0%9F%D0%B5%D1%80%D0%B5%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D1%82%D0%B8%20%D1%81%D0%BA%D1%80%D0%B8%D0%BF%D1%82%20%E2%80%94%20%D0%BD%D0%B5%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D1%8E%D1%89%D0%B8%D0%B5%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8%20%D1%81%D0%BE%D0%B1%D0%B5%D1%80%D1%83%D1%82%D1%81%D1%8F%20(%D0%B4%D1%83%D0%B1%D0%BB%D0%B8%20%D0%BD%D0%B5%20%D0%BF%D0%BE%D1%8F%D0%B2%D1%8F%D1%82%D1%81%D1%8F).&#x27;)%3B%7Delse%20if(dedup.length%3Eexpected)%7Bconsole.log(%60%E2%9C%93%20%D0%A1%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%20%24%7Bdedup.length%7D%20(%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B5%20%24%7Bexpected%7D%20%E2%80%94%20%D0%B5%D1%81%D1%82%D1%8C%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D0%B2%20%D0%BD%D0%B5%D1%81%D0%BA%D0%BE%D0%BB%D1%8C%D0%BA%D0%B8%D1%85%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%D1%85%2C%20%D1%8D%D1%82%D0%BE%20%D0%BD%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE).%60)%3B%7Delse%7Bconsole.log(&#x27;%E2%9C%93%20%D0%92%D1%81%D0%B5%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8%20%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D1%8B.&#x27;)%3B%7D%7D%7Dcatch(e)%7B%7D%7D)()%3B</textarea>
-      </details>
+<!-- ============ ЧТО ТАКОЕ БУКМАРКЛЕТ ============ -->
+<div class="card">
+  <h2 class="sub" style="margin-top:0">Что такое букмарклет?</h2>
+  <p>Букмарклет — это обычная закладка браузера, но вместо адреса сайта
+     в ней хранится команда. Один клик по такой закладке — и она собирает
+     данные с той страницы, которую ты сейчас открыла.</p>
+  <p class="muted">Устанавливается один раз, работает дальше всегда.</p>
+</div>
+
+<!-- ============ ШАГ 0: ПОДГОТОВКА ============ -->
+<h2 class="step"><span class="num">0</span> Подготовка — покажи панель закладок</h2>
+<p>Кнопки-букмарклеты живут на <b>панели закладок</b> браузера — полоске
+   под адресной строкой. Если полоски не видно, включи её:</p>
+<div class="mock">
+  <div class="cap"><span class="dot" style="background:#e5484d"></span>
+    <span class="dot" style="background:#f2bd30"></span>
+    <span class="dot" style="background:#46a758"></span> окно браузера</div>
+  <div class="body">
+    <div style="background:#e8ecf1;border:1px solid #cfd6dd;border-radius:6px;padding:5px 12px;color:#5b6572;font-size:.9rem;margin-bottom:8px">
+      🔒 https://3.grouple.co/private/bookmarks</div>
+    <div class="bbar">
+      <span class="bm"><span class="ic">≡</span> Все закладки</span>
+      <span class="bm"><span class="ic">★</span> Избранное</span>
+      <span class="bm target"><span class="ic">📚</span> Сюда поставим букмарклет</span>
     </div>
-    <div class="bm-card">
-      <h3>💬 Твиты — Итоги года</h3>
-      <p class="desc">Собрать комментарии (MintManga/GroupLe)</p>
-      <p class="page">Открой страницу: <code>https://2.mintmanga.one/internal/user/twitts</code></p>
-      <a href="javascript:(async%20function()%7Bconst%20sleep%3Dms%3D%3Enew%20Promise(r%3D%3EsetTimeout(r%2Cms))%3Bconst%20all%3D%5B%5D%3Blet%20username%3D'user'%3Btry%7Bconst%20m%3Ddocument.title.match(%2F(.%2B%3F)%5Cs*%5B-%E2%80%93%E2%80%94%5D%2F)%3Bif(m%26%26m%5B1%5D.trim()!%3D%3D'GroupLe'%26%26m%5B1%5D.trim()!%3D%3D'MintManga')%7Busername%3Dm%5B1%5D.trim()%3B%7Dconst%20navUser%3Ddocument.querySelector('.user-name%2C%20.username%2C%20%5Bclass*%3D%22user-name%22%5D%20a%2C%20.nav-user-name')%3Bif(navUser)%7Bconst%20t%3DnavUser.textContent.trim()%3Bif(t)username%3Dt%3B%7D%7Dcatch(e)%7B%7Dconsole.log('username%3A'%2Cusername)%3Blet%20total%3D0%3Bconst%20bodyText%3Ddocument.body.innerText%3Blet%20m%3DbodyText.match(%2F%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%5Cs%2B(%5Cd%2B)%2Fi)%3Bif(m)total%3DparseInt(m%5B1%5D)%3Bif(!total)%7Bconst%20offsets%3D%5B...document.querySelectorAll('a%5Bhref*%3D%22offset%3D%22%5D')%5D.map(a%3D%3EparseInt((a.href.match(%2Foffset%3D(%5Cd%2B)%2F)%7C%7C%5B%5D)%5B1%5D%7C%7C0))%3Bconst%20maxOffset%3DMath.max(0%2C...offsets)%3Btotal%3DmaxOffset%2B500%3B%7Dconsole.log('Estimated%20total%20tweets%3A'%2Ctotal)%3Bconst%20pages%3DMath.ceil(total%2F500)%3Bconsole.log('Pages%20to%20fetch%3A'%2Cpages)%3Bfunction%20parseVotesFromCell(cell)%7Bconst%20txt%3D(cell.textContent%7C%7C'').trim()%3Bif(!txt)return%200%3Bconst%20n%3DparseInt(txt.replace(%2F%5B%2B%5Cs%5D%2Fg%2C'')%2C10)%3Bif(isNaN(n))return%200%3Breturn%20n%3E0%3Fn%3A0%3B%7Dfunction%20extractVotesFromText(text)%7Bif(!text)return%7Bvotes%3A0%2CcleanText%3A''%7D%3Bconst%20m%3Dtext.match(%2F%5C%2B(%5Cd%2B)%5Cs*%24%2F)%3Bif(!m)return%7Bvotes%3A0%2CcleanText%3Atext.trim()%7D%3Bconst%20votes%3DparseInt(m%5B1%5D%2C10)%3Bconst%20cleanText%3Dtext.slice(0%2Cm.index).replace(%2F%5Cs%2B%24%2F%2C'').trim()%3Breturn%7Bvotes%3Avotes%3E0%3Fvotes%3A0%2CcleanText%7D%3B%7Dfunction%20parsePageHTML(html%2Coffset)%7Bconst%20doc%3Dnew%20DOMParser().parseFromString(html%2C'text%2Fhtml')%3Bconst%20rows%3Ddoc.querySelectorAll('table%20tr')%3Blet%20added%3D0%3Brows.forEach(r%3D%3E%7Bconst%20tds%3Dr.querySelectorAll('td')%3Bif(tds.length%3C4)return%3Bconst%20td0%3Dtds%5B0%5D%2Ctd1%3Dtds%5B1%5D%2Ctd2%3Dtds%5B2%5D%2Ctd3%3Dtds%5B3%5D%3Bconst%20chapterLink%3Dtd0.querySelector('a.chapter-link%2C%20a%5Bhref*%3D%22%23comm_%22%5D')%3Blet%20work%3D''%3Bif(chapterLink)%7Bwork%3Dtd0.textContent.replace(chapterLink.textContent%2C'').trim()%3B%7Delse%7Bwork%3Dtd0.textContent.trim()%3B%7Dlet%20vol%3D''%2Cchap%3D''%3Bif(chapterLink)%7Bconst%20linkText%3DchapterLink.textContent.trim()%3Bconst%20vc%3DlinkText.match(%2F(%5Cd%2B)%5Cs*%5B-%E2%80%93%5D%5Cs*(%5Cd%2B)%2F)%3Bif(vc)%7Bvol%3Dvc%5B1%5D%3Bchap%3Dvc%5B2%5D%3B%7D%7Dlet%20comment_id%3Dnull%3Bif(chapterLink)%7Bconst%20cid%3D(chapterLink.getAttribute('href')%7C%7C'').match(%2F%23comm_(%5Cd%2B)%2F)%3Bif(cid)comment_id%3Dcid%5B1%5D%3B%7Dconst%20rawComment%3Dtd1.textContent.trim()%3Bconst%7Bvotes%3AvotesFromText%2CcleanText%3Acomment%7D%3DextractVotesFromText(rawComment)%3Bconst%20votesFromCell%3DparseVotesFromCell(td2)%3Bconst%20votes%3DMath.max(votesFromText%2CvotesFromCell)%3Bconst%20date%3Dtd3.textContent.trim()%3Bif(work%26%26date)%7Ball.push(%7Bwork%2Cvol%2Cchap%2Ccomment%2Cdate%2Coffset%2Ccomment_id%2Cvotes%7D)%3Badded%2B%2B%3B%7D%7D)%3Breturn%20added%3B%7Dfor(let%20p%3D0%3Bp%3Cpages%3Bp%2B%2B)%7Bconst%20offset%3Dp*500%3Bconsole.log(%60Fetching%20page%20%24%7Bp%2B1%7D%2F%24%7Bpages%7D%20(offset%3D%24%7Boffset%7D)...%60)%3Blet%20html%3Btry%7Bconst%20resp%3Dawait%20fetch(%60%2Finternal%2Fuser%2Ftwitts%3Foffset%3D%24%7Boffset%7D%60%2C%7Bcredentials%3A'include'%7D)%3Bhtml%3Dawait%20resp.text()%3B%7Dcatch(e)%7Bconsole.warn('fetch%20failed%20at%20offset'%2Coffset%2Ce)%3Bcontinue%3B%7Dconst%20added%3DparsePageHTML(html%2Coffset)%3Bconsole.log(%60%20offset%20%24%7Boffset%7D%3A%20%24%7Badded%7D%20tweets%20(total%20%24%7Ball.length%7D)%60)%3Bawait%20sleep(800)%3B%7Dconst%20seen%3Dnew%20Set()%3Bconst%20dedup%3D%5B%5D%3Bfor(const%20t%20of%20all)%7Bconst%20k%3Dt.comment_id%7C%7C(t.date%2B'%7C'%2Bt.work%2B'%7C'%2Bt.comment.slice(0%2C40))%3Bif(!seen.has(k))%7Bseen.add(k)%3Bdedup.push(t)%3B%7D%7Dconst%20voted%3Ddedup.filter(t%3D%3Et.votes%3E0)%3Bconst%20sum_positive%3Dvoted.reduce((s%2Ct)%3D%3Es%2Bt.votes%2C0)%3Bconst%20max_votes%3Ddedup.reduce((mx%2Ct)%3D%3EMath.max(mx%2Ct.votes)%2C0)%3Bconst%20most_popular%3Ddedup.find(t%3D%3Et.votes%3D%3D%3Dmax_votes%26%26max_votes%3E0)%7C%7Cnull%3Bconst%20votes_stats%3D%7Btotal_tweets%3Adedup.length%2Ctweets_with_votes%3Avoted.length%2Csum_positive_votes%3Asum_positive%2Cmax_votes%3Amax_votes%2Cmost_popular_tweet%3Amost_popular%3F%7Bwork%3Amost_popular.work%2Ccomment%3Amost_popular.comment%2Cvotes%3Amost_popular.votes%2Cdate%3Amost_popular.date%2Ccomment_id%3Amost_popular.comment_id%7D%3Anull%7D%3Bconst%20payload%3D%7Busername%2Ctotal%3Adedup.length%2Ctweets%3Adedup%2Cvotes_stats%7D%3Bconst%20blob%3Dnew%20Blob(%5BJSON.stringify(payload%2Cnull%2C2)%5D%2C%7Btype%3A'application%2Fjson'%7D)%3Bconst%20a%3Ddocument.createElement('a')%3Ba.href%3DURL.createObjectURL(blob)%3Ba.download%3D'tweets_ALL.json'%3Ba.click()%3Bconsole.log('%5Cn%3D%3D%3D%20%D0%93%D0%9E%D0%A2%D0%9E%D0%92%D0%9E%20%3D%3D%3D')%3Bconsole.log('%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D1%82%D0%B2%D0%B8%D1%82%D0%BE%D0%B2%3A'%2Cdedup.length)%3Bconsole.log('%D0%A2%D0%B2%D0%B8%D1%82%D0%BE%D0%B2%20%D1%81%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D0%BC%D0%B8%3A'%2Cvoted.length)%3Bconsole.log('%D0%A1%D1%83%D0%BC%D0%BC%D0%B0%20%D0%BF%D0%BE%D0%BB%D0%BE%D0%B6%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%3A'%2Csum_positive)%3Bconsole.log('%D0%9C%D0%B0%D0%BA%D1%81.%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%20%D1%83%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%82%D0%B2%D0%B8%D1%82%D0%B0%3A'%2Cmax_votes)%3Bif(most_popular)%7Bconsole.log('%D0%A1%D0%B0%D0%BC%D1%8B%D0%B9%20%D0%BF%D0%BE%D0%BF%D1%83%D0%BB%D1%8F%D1%80%D0%BD%D1%8B%D0%B9%20%D1%82%D0%B2%D0%B8%D1%82%3A'%2Cmost_popular.work%2C'%E2%80%94'%2Cmost_popular.comment.slice(0%2C60))%3B%7Dconsole.log('%D0%A4%D0%B0%D0%B9%D0%BB%20tweets_ALL.json%20%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D0%BD.')%3B%7D)()%3B" class="bm-link" onclick="return false">📌 Перетащи меня на панель закладок</a>
-      <details><summary>или скопируй код букмарклета</summary>
-        <textarea readonly rows="3" onclick="this.select()">javascript:(async%20function()%7Bconst%20sleep%3Dms%3D%3Enew%20Promise(r%3D%3EsetTimeout(r%2Cms))%3Bconst%20all%3D%5B%5D%3Blet%20username%3D&#x27;user&#x27;%3Btry%7Bconst%20m%3Ddocument.title.match(%2F(.%2B%3F)%5Cs*%5B-%E2%80%93%E2%80%94%5D%2F)%3Bif(m%26%26m%5B1%5D.trim()!%3D%3D&#x27;GroupLe&#x27;%26%26m%5B1%5D.trim()!%3D%3D&#x27;MintManga&#x27;)%7Busername%3Dm%5B1%5D.trim()%3B%7Dconst%20navUser%3Ddocument.querySelector(&#x27;.user-name%2C%20.username%2C%20%5Bclass*%3D%22user-name%22%5D%20a%2C%20.nav-user-name&#x27;)%3Bif(navUser)%7Bconst%20t%3DnavUser.textContent.trim()%3Bif(t)username%3Dt%3B%7D%7Dcatch(e)%7B%7Dconsole.log(&#x27;username%3A&#x27;%2Cusername)%3Blet%20total%3D0%3Bconst%20bodyText%3Ddocument.body.innerText%3Blet%20m%3DbodyText.match(%2F%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%5Cs%2B(%5Cd%2B)%2Fi)%3Bif(m)total%3DparseInt(m%5B1%5D)%3Bif(!total)%7Bconst%20offsets%3D%5B...document.querySelectorAll(&#x27;a%5Bhref*%3D%22offset%3D%22%5D&#x27;)%5D.map(a%3D%3EparseInt((a.href.match(%2Foffset%3D(%5Cd%2B)%2F)%7C%7C%5B%5D)%5B1%5D%7C%7C0))%3Bconst%20maxOffset%3DMath.max(0%2C...offsets)%3Btotal%3DmaxOffset%2B500%3B%7Dconsole.log(&#x27;Estimated%20total%20tweets%3A&#x27;%2Ctotal)%3Bconst%20pages%3DMath.ceil(total%2F500)%3Bconsole.log(&#x27;Pages%20to%20fetch%3A&#x27;%2Cpages)%3Bfunction%20parseVotesFromCell(cell)%7Bconst%20txt%3D(cell.textContent%7C%7C&#x27;&#x27;).trim()%3Bif(!txt)return%200%3Bconst%20n%3DparseInt(txt.replace(%2F%5B%2B%5Cs%5D%2Fg%2C&#x27;&#x27;)%2C10)%3Bif(isNaN(n))return%200%3Breturn%20n%3E0%3Fn%3A0%3B%7Dfunction%20extractVotesFromText(text)%7Bif(!text)return%7Bvotes%3A0%2CcleanText%3A&#x27;&#x27;%7D%3Bconst%20m%3Dtext.match(%2F%5C%2B(%5Cd%2B)%5Cs*%24%2F)%3Bif(!m)return%7Bvotes%3A0%2CcleanText%3Atext.trim()%7D%3Bconst%20votes%3DparseInt(m%5B1%5D%2C10)%3Bconst%20cleanText%3Dtext.slice(0%2Cm.index).replace(%2F%5Cs%2B%24%2F%2C&#x27;&#x27;).trim()%3Breturn%7Bvotes%3Avotes%3E0%3Fvotes%3A0%2CcleanText%7D%3B%7Dfunction%20parsePageHTML(html%2Coffset)%7Bconst%20doc%3Dnew%20DOMParser().parseFromString(html%2C&#x27;text%2Fhtml&#x27;)%3Bconst%20rows%3Ddoc.querySelectorAll(&#x27;table%20tr&#x27;)%3Blet%20added%3D0%3Brows.forEach(r%3D%3E%7Bconst%20tds%3Dr.querySelectorAll(&#x27;td&#x27;)%3Bif(tds.length%3C4)return%3Bconst%20td0%3Dtds%5B0%5D%2Ctd1%3Dtds%5B1%5D%2Ctd2%3Dtds%5B2%5D%2Ctd3%3Dtds%5B3%5D%3Bconst%20chapterLink%3Dtd0.querySelector(&#x27;a.chapter-link%2C%20a%5Bhref*%3D%22%23comm_%22%5D&#x27;)%3Blet%20work%3D&#x27;&#x27;%3Bif(chapterLink)%7Bwork%3Dtd0.textContent.replace(chapterLink.textContent%2C&#x27;&#x27;).trim()%3B%7Delse%7Bwork%3Dtd0.textContent.trim()%3B%7Dlet%20vol%3D&#x27;&#x27;%2Cchap%3D&#x27;&#x27;%3Bif(chapterLink)%7Bconst%20linkText%3DchapterLink.textContent.trim()%3Bconst%20vc%3DlinkText.match(%2F(%5Cd%2B)%5Cs*%5B-%E2%80%93%5D%5Cs*(%5Cd%2B)%2F)%3Bif(vc)%7Bvol%3Dvc%5B1%5D%3Bchap%3Dvc%5B2%5D%3B%7D%7Dlet%20comment_id%3Dnull%3Bif(chapterLink)%7Bconst%20cid%3D(chapterLink.getAttribute(&#x27;href&#x27;)%7C%7C&#x27;&#x27;).match(%2F%23comm_(%5Cd%2B)%2F)%3Bif(cid)comment_id%3Dcid%5B1%5D%3B%7Dconst%20rawComment%3Dtd1.textContent.trim()%3Bconst%7Bvotes%3AvotesFromText%2CcleanText%3Acomment%7D%3DextractVotesFromText(rawComment)%3Bconst%20votesFromCell%3DparseVotesFromCell(td2)%3Bconst%20votes%3DMath.max(votesFromText%2CvotesFromCell)%3Bconst%20date%3Dtd3.textContent.trim()%3Bif(work%26%26date)%7Ball.push(%7Bwork%2Cvol%2Cchap%2Ccomment%2Cdate%2Coffset%2Ccomment_id%2Cvotes%7D)%3Badded%2B%2B%3B%7D%7D)%3Breturn%20added%3B%7Dfor(let%20p%3D0%3Bp%3Cpages%3Bp%2B%2B)%7Bconst%20offset%3Dp*500%3Bconsole.log(%60Fetching%20page%20%24%7Bp%2B1%7D%2F%24%7Bpages%7D%20(offset%3D%24%7Boffset%7D)...%60)%3Blet%20html%3Btry%7Bconst%20resp%3Dawait%20fetch(%60%2Finternal%2Fuser%2Ftwitts%3Foffset%3D%24%7Boffset%7D%60%2C%7Bcredentials%3A&#x27;include&#x27;%7D)%3Bhtml%3Dawait%20resp.text()%3B%7Dcatch(e)%7Bconsole.warn(&#x27;fetch%20failed%20at%20offset&#x27;%2Coffset%2Ce)%3Bcontinue%3B%7Dconst%20added%3DparsePageHTML(html%2Coffset)%3Bconsole.log(%60%20offset%20%24%7Boffset%7D%3A%20%24%7Badded%7D%20tweets%20(total%20%24%7Ball.length%7D)%60)%3Bawait%20sleep(800)%3B%7Dconst%20seen%3Dnew%20Set()%3Bconst%20dedup%3D%5B%5D%3Bfor(const%20t%20of%20all)%7Bconst%20k%3Dt.comment_id%7C%7C(t.date%2B&#x27;%7C&#x27;%2Bt.work%2B&#x27;%7C&#x27;%2Bt.comment.slice(0%2C40))%3Bif(!seen.has(k))%7Bseen.add(k)%3Bdedup.push(t)%3B%7D%7Dconst%20voted%3Ddedup.filter(t%3D%3Et.votes%3E0)%3Bconst%20sum_positive%3Dvoted.reduce((s%2Ct)%3D%3Es%2Bt.votes%2C0)%3Bconst%20max_votes%3Ddedup.reduce((mx%2Ct)%3D%3EMath.max(mx%2Ct.votes)%2C0)%3Bconst%20most_popular%3Ddedup.find(t%3D%3Et.votes%3D%3D%3Dmax_votes%26%26max_votes%3E0)%7C%7Cnull%3Bconst%20votes_stats%3D%7Btotal_tweets%3Adedup.length%2Ctweets_with_votes%3Avoted.length%2Csum_positive_votes%3Asum_positive%2Cmax_votes%3Amax_votes%2Cmost_popular_tweet%3Amost_popular%3F%7Bwork%3Amost_popular.work%2Ccomment%3Amost_popular.comment%2Cvotes%3Amost_popular.votes%2Cdate%3Amost_popular.date%2Ccomment_id%3Amost_popular.comment_id%7D%3Anull%7D%3Bconst%20payload%3D%7Busername%2Ctotal%3Adedup.length%2Ctweets%3Adedup%2Cvotes_stats%7D%3Bconst%20blob%3Dnew%20Blob(%5BJSON.stringify(payload%2Cnull%2C2)%5D%2C%7Btype%3A&#x27;application%2Fjson&#x27;%7D)%3Bconst%20a%3Ddocument.createElement(&#x27;a&#x27;)%3Ba.href%3DURL.createObjectURL(blob)%3Ba.download%3D&#x27;tweets_ALL.json&#x27;%3Ba.click()%3Bconsole.log(&#x27;%5Cn%3D%3D%3D%20%D0%93%D0%9E%D0%A2%D0%9E%D0%92%D0%9E%20%3D%3D%3D&#x27;)%3Bconsole.log(&#x27;%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D1%82%D0%B2%D0%B8%D1%82%D0%BE%D0%B2%3A&#x27;%2Cdedup.length)%3Bconsole.log(&#x27;%D0%A2%D0%B2%D0%B8%D1%82%D0%BE%D0%B2%20%D1%81%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D0%BC%D0%B8%3A&#x27;%2Cvoted.length)%3Bconsole.log(&#x27;%D0%A1%D1%83%D0%BC%D0%BC%D0%B0%20%D0%BF%D0%BE%D0%BB%D0%BE%D0%B6%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%3A&#x27;%2Csum_positive)%3Bconsole.log(&#x27;%D0%9C%D0%B0%D0%BA%D1%81.%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%20%D1%83%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%82%D0%B2%D0%B8%D1%82%D0%B0%3A&#x27;%2Cmax_votes)%3Bif(most_popular)%7Bconsole.log(&#x27;%D0%A1%D0%B0%D0%BC%D1%8B%D0%B9%20%D0%BF%D0%BE%D0%BF%D1%83%D0%BB%D1%8F%D1%80%D0%BD%D1%8B%D0%B9%20%D1%82%D0%B2%D0%B8%D1%82%3A&#x27;%2Cmost_popular.work%2C&#x27;%E2%80%94&#x27;%2Cmost_popular.comment.slice(0%2C60))%3B%7Dconsole.log(&#x27;%D0%A4%D0%B0%D0%B9%D0%BB%20tweets_ALL.json%20%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D0%BD.&#x27;)%3B%7D)()%3B</textarea>
-      </details>
-    </div>
-
-  <h2>2. Как пользоваться</h2>
-  <ol>
-    <li>Открой нужную страницу (адрес указан на карточке букмарклета)
-        и залогинься на сайте.</li>
-    <li>Нажми на букмарклет в панели закладок.</li>
-    <li>Подожди — скрипт соберёт данные и скачает <code>.json</code> файл.
-        Закладки собираются ~1-2 минуты (проходят по всем вкладкам и страницам),
-        твиты — ~30-60 секунд.</li>
-    <li>Пришли полученный файл боту.</li>
-  </ol>
-
-  <div class="note">
-    <b>Важно:</b> букмарклеты работают только на <b>компьютере</b> (в браузере
-    есть панель закладок). С телефона используй HTML-файлы (см. инструкцию бота).
+    <p class="small muted" style="margin:8px 0 0">Панель закладок — полоска
+    с закладками сразу под адресной строкой</p>
   </div>
+</div>
+<ul class="dash">
+  <li><b>Chrome / Edge / Яндекс:</b> нажми <code>Ctrl + Shift + B</code>
+      (Mac: <code>Cmd + Shift + B</code>). Панель появится/скроется.</li>
+  <li><b>Firefox:</b> правой кнопкой по верхней панели →
+      «Панель закладок» → «Показать».</li>
+  <li>Панель должна остаться <b>видимой</b> — на неё мы положим кнопки.</li>
+</ul>
 
-  <p style="margin-top:32px;color:#999;font-size:.85rem">
-    Итоги года в манге · GroupLe / MintManga
-  </p>
+<!-- ============ ШАГ 1: УСТАНОВКА ============ -->
+<h2 class="step"><span class="num">1</span> Установи кнопки (один раз)</h2>
+<div class="bm-grid">
+  <div class="bm-card">
+    <h3>📚 Закладки — Итоги года</h3>
+    <div class="for">для шага 2 · собрать bookmarks_ALL.json</div>
+    <a class="bm-btn" href="javascript:void(0)" id="btnBmInstall1">📚 Закладки</a>
+    <div class="hint">Наведи курсор, зажми левую кнопку мыши и <b>перетащи</b>
+      кнопку прямо на панель закладок браузера (выше на скрине). Отпусти —
+      кнопка появится на панели.</div>
+  </div>
+  <div class="bm-card">
+    <h3>💬 Твиты — Итоги года</h3>
+    <div class="for">для шага 3 · собрать tweets_ALL.json</div>
+    <a class="bm-btn green" href="javascript:void(0)" id="btnBmInstall2">💬 Твиты</a>
+    <div class="hint">Перетащи так же, на ту же панель. Имя кнопки на панели
+      можно потом сократить: правый клик → «Изменить».</div>
+  </div>
+</div>
+<div class="note blue">
+  <b>Не получается перетащить?</b> Открой панель закладок (<code>Ctrl+Shift+O</code>
+  в Chrome) → «Добавить закладку» → назови «Закладки» и вставь код из
+  «показать код» под кнопкой в поле адреса. Код — это и есть букмарклет.
+</div>
+<div class="card">
+  <p><b>Как проверить, что установка прошла:</b> на панели закладок появились
+  две кнопки — «📚 Закладки» и «💬 Твиты». Пока их нажимать не надо — сначала
+  откроем нужную страницу сайта.</p>
+</div>
+
+<!-- ============ ШАГ 2: ЗАКЛАДКИ ============ -->
+<h2 class="step"><span class="num">2</span> Собери закладки (3–7 минут)</h2>
+<ol class="big">
+  <li><b>Открой свои закладки на сайте</b>
+      <span class="muted">Залогинься на GroupLe и перейди на страницу
+      <code>https://3.grouple.co/private/bookmarks</code> (пункт «Закладки»
+      в меню под своим профилем)</span></li>
+  <li><b>Нажми на букмарклет «📚 Закладки»</b> на панели закладок — тот, что
+      перетащила в шаге 1.</li>
+  <li><b>Жди, не закрывая страницу.</b> Скрипт сам пройдёт по всем папкам
+      («В процессе», «Готово», «Любимое»…) и всем страницам внутри них.
+      Прогресс виден в правом верхнем углу:</li>
+</ol>
+<div class="mock">
+  <div class="cap">страница «Ваши закладки» во время сбора</div>
+  <div class="body">
+    <div class="site">
+      <div class="row"><div class="cover"></div><div class="t w70">10 вещей, которые я хочу сделать к 40 · 3-22.5</div></div>
+      <div class="row"><div class="cover"></div><div class="t">Алмазная пыль · 1-27.6</div></div>
+      <div class="row"><div class="cover"></div><div class="t">Альпийский · 1-36</div></div>
+      <div class="row"><div class="cover"></div><div class="t">…</div></div>
+      <div class="ovl"><div class="ttl">📚 Сбор закладок</div>
+        📁 Готово<br>страница 2/4<br>собрано: 118</div>
+    </div>
+  </div>
+</div>
+<ol class="big" start="4">
+  <li><b>Дождись конца</b> — браузер скачает файл
+      <code>bookmarks_ALL.json</code>. Пришли его боту в Telegram.</li>
+</ol>
+<div class="note">
+  <b>Сколько ждать?</b> Сбор идёт по всем папкам и страницам: обычно
+  <b>3–7 минут</b> (зависит от числа закладок). Всё это время страница
+  должна оставаться открытой. Не переключай вкладки браузера слишком
+  надолго — если браузер «уснёт» фоновую вкладку, просто открой её снова
+  и нажми букмарклет ещё раз: дубли не появятся, соберётся недостающее.
+</div>
+<div class="note ok">
+  <b>Как понять, что всё собралось:</b> файл скачался, а в консоли
+  (<code>F12</code> → Console) видно «Всего закладок: N» и «По вкладкам: …».
+  Если число совпадает с количеством закладок на сайте — готово.
+</div>
+
+<!-- ============ ШАГ 3: ТВИТЫ ============ -->
+<h2 class="step"><span class="num">3</span> Собери комментарии (1–3 минуты)</h2>
+<ol class="big">
+  <li><b>Открой ленту своих комментариев</b> («твиты»): в своём профиле
+      нажми «твиты», или сразу открой
+      <code>https://2.mintmanga.one/internal/user/twitts</code></li>
+  <li><b>Нажми букмарклет «💬 Твиты»</b> на панели закладок.</li>
+  <li><b>Жди.</b> Скрипт сам листает страницы по 500 комментариев —
+      сверху виден прогресс:</li>
+</ol>
+<div class="mock">
+  <div class="cap">страница «Ваши твиты» во время сбора</div>
+  <div class="body">
+    <div class="site">
+      <div class="row"><div class="t w70">Вишня цветет после зимы · 5 - 24</div>
+          <div class="t" style="flex:none;font-size:.8rem">20.12.2026</div></div>
+      <div class="row"><div class="t">благодарю за перевод и кропотливую работу над главой!</div></div>
+      <div class="row"><div class="t">…</div></div>
+      <div class="ovl"><div class="ttl">💬 Сбор комментариев</div>
+        страница 7 (offset 3000)<br>собрано: 3120</div>
+    </div>
+  </div>
+</div>
+<ol class="big" start="4">
+  <li><b>Дождись конца</b> — скачается <code>tweets_ALL.json</code>.
+      Пришли его боту — и получишь 7 карточек итогов 🎉</li>
+</ol>
+
+<!-- ============ ЧАСТЫЕ ВОПРОСЫ ============ -->
+<h2 class="sub">Частые вопросы</h2>
+<div class="card faq">
+  <details>
+    <summary>Кнопка не перетаскивается на панель — что делать?</summary>
+    <p>Создай закладку вручную: <code>Ctrl+Shift+O</code> (Chrome) →
+       «Добавить закладку» → имя «Закладки», в поле «Адрес» вставь код
+       из серого блока «показать код» под нужной кнопкой. То же для твитов.</p>
+  </details>
+  <details>
+    <summary>Нажал(а) букмарклет, а ничего не происходит</summary>
+    <p>Убедись, что ты на <b>нужной странице</b> (адрес в инструкции шага),
+       залогинена, и что нажала именно кнопку на панели закладок (не на этой
+       инструкции). Первые строки таблицы появляются в прогресс-окне через
+       пару секунд.</p>
+  </details>
+  <details>
+    <summary>Файл скачался пустым (0 закладок / 0 комментариев)</summary>
+    <p>Так бывает, если сайт изменился или сессия логина истекла. Перезайди
+       на сайт, обнови страницу и нажми букмарклет снова. Если снова пусто —
+       напиши разработчику бота.</p>
+  </details>
+  <details>
+    <summary>Работает на телефоне?</summary>
+    <p>Панель закладок есть только в мобильном Firefox; надёжнее запускать
+       с компьютера. Шаг 1 (профиль HTML) работает и с телефона.</p>
+  </details>
+</div>
+
+<footer>
+  Итоги года в манге · GroupLe / MintManga · букмарклеты v9/v6 (дизайн сайта 2026)
+</footer>
+
+</div>
+
+<!-- ===== КОДЫ БУКМАРКЛЕТОВ (подставляются генератором) ===== -->
+<script>
+/*<![CDATA[*/
+var BM_BOOKMARKS = "javascript:(async%20function()%7Bconst%20sleep%3Dms%3D%3Enew%20Promise(r%3D%3EsetTimeout(r%2Cms))%3Bconst%20%24%24%3Dsel%3D%3Edocument.querySelectorAll(sel)%3Bconst%20ov%3Ddocument.createElement('div')%3Bov.style.cssText%3D'position%3Afixed%3Btop%3A12px%3Bright%3A12px%3Bz-index%3A99999%3B'%2B'background%3A%231e2a38%3Bcolor%3A%23fff%3Bpadding%3A10px%2016px%3Bborder-radius%3A10px%3B'%2B'font%3A13px%2F1.5%20system-ui%2Csans-serif%3Bbox-shadow%3A0%204px%2014px%20rgba(0%2C0%2C0%2C.35)'%2B'%3Bmax-width%3A340px%3Bwhite-space%3Apre-line'%3Bconst%20setOv%3Ds%3D%3E%7Bov.textContent%3Ds%3B%7D%3Bdocument.body.appendChild(ov)%3Bconst%20STANDARD_TABS%3D%5B%5B'WATCHING'%2C'%D0%92%20%D0%BF%D1%80%D0%BE%D1%86%D0%B5%D1%81%D1%81%D0%B5'%5D%2C%5B'USER_DEFINED'%2C'%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%201'%5D%2C%5B'USER_DEFINED_TWO'%2C'%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%202'%5D%2C%5B'USER_DEFINED_THREE'%2C'%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%203'%5D%2C%5B'REVIEWING'%2C'%D0%9F%D0%B5%D1%80%D0%B5%D1%81%D0%BC%D0%B0%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D1%8E'%5D%2C%5B'PLANED'%2C'%D0%92%20%D0%BF%D0%BB%D0%B0%D0%BD%D0%B0%D1%85'%5D%2C%5B'ON_HOLD'%2C'%D0%9E%D1%82%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%BE'%5D%2C%5B'COMPLETED'%2C'%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%BE'%5D%2C%5B'FAVORITE'%2C'%D0%9B%D1%8E%D0%B1%D0%B8%D0%BC%D0%BE%D0%B5'%5D%2C%5B'DROPPED'%2C'%D0%91%D1%80%D0%BE%D1%88%D0%B5%D0%BD%D0%BE'%5D%2C%5B'NONE'%2C'%D0%92%D1%81%D0%B5'%5D%2C%5D%3Bconst%20tabLabels%3D%7B%7D%3Bfor(const%5Bcode%2Cfallback%5Dof%20STANDARD_TABS)%7Bconst%20el%3Ddocument.querySelector(%60.bookmark-folder-item%5Bdata-bookmark-status%3D%22%24%7Bcode%7D%22%5D%20span%60)%3BtabLabels%5Bcode%5D%3Del%3Fel.textContent.trim()%3Afallback%3B%7Dconsole.log('%D0%9D%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%BF%D0%B0%D0%BF%D0%BE%D0%BA%3A'%2CtabLabels)%3Blet%20username%3D'user'%2Cavatar%3Dnull%3Btry%7Bconst%20m%3D(document.documentElement.innerHTML%7C%7C'').match(%2FApp%5C.setPageData%5C('user'%2C%5Cs*%5C%7B%5B%5E%7D%5D*username%3A%5Cs*%5B'%22%5D(%5B%5E'%22%5D%2B)%5B'%22%5D%2F)%3Bif(m)username%3Dm%5B1%5D%3Bconst%20av%3D(document.documentElement.innerHTML%7C%7C'').match(%2FApp%5C.setPageData%5C('user'%2C%5Cs*%5C%7B%5B%5E%7D%5D*avatar%3A%5Cs*%5B'%22%5D(%5B%5E'%22%5D%2B)%5B'%22%5D%2F)%3Bif(av)avatar%3Dav%5B1%5D%3B%7Dcatch(e)%7B%7Dconsole.log('username%3A'%2Cusername%2C'%7C%20avatar%3A'%2Cavatar)%3Bconst%20all%3D%5B%5D%3Bconst%20seenIds%3Dnew%20Set()%3Bfunction%20parseCurrentPage(status_code%2Cstatus_label%2Cpage)%7Blet%20added%3D0%3B%24%24('div.user-library-bookmark').forEach(r%3D%3E%7Bif(r.closest('template'))return%3Bconst%20nameA%3Dr.querySelector('.user-library-wide-item__name%20a')%3Bif(!nameA)return%3Bconst%20title%3DnameA.textContent.trim()%3Bconst%20url%3DnameA.href%7C%7CnameA.getAttribute('href')%7C%7C''%3Bconst%20bookmark_id%3D(url.split('%2F').pop()%7C%7Ctitle)%2B'%7C'%2Bstatus_code%3Bif(seenIds.has(bookmark_id))return%3Bconst%20catB%3Dr.querySelector('span.badge%5Bdata-element-type%3D%22category%22%5D')%3Bconst%20type%3DcatB%3FcatB.textContent.trim()%3A''%3Bconst%20posEl%3Dr.querySelector('.user-library-item-bookmark__position')%3Bconst%20chap%3DposEl%3FposEl.textContent.trim()%3Anull%3Blet%20rating%3Dnull%3Bconst%20rateBtn%3Dr.querySelector('.user-library-bookmark__rate%20button%20span')%3Bif(rateBtn)%7Bconst%20n%3DparseFloat(rateBtn.textContent.trim())%3Bif(!isNaN(n))rating%3DMath.round(n%2F2*10)%2F10%3B%7Dlet%20work_status%3Dnull%3Bconst%20badges%3D%5B...r.querySelectorAll('span.badge%5Bdata-element-type%5D')%5D.map(b%3D%3Eb.textContent.trim())%3Bif(badges.includes('%D0%92%D1%8B%D0%BF%D1%83%D1%81%D0%BA%20%D0%B7%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D1%91%D0%BD'))work_status%3D'%D0%97%D0%B0%D0%B2%D0%B5%D1%80%D1%88%D1%91%D0%BD'%3Belse%20if(badges.includes('%D0%9E%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%BE'))work_status%3D'%D0%9E%D0%BD%D0%B3%D0%BE%D0%B8%D0%BD%D0%B3'%3BseenIds.add(bookmark_id)%3Ball.push(%7Bbookmark_id%2Ctitle%2Ctype%2Curl%2Ccurrent_chapter%3Achap%2Crating%2Cgenres%3A''%2Cstatus_code%2Cstatus_label%2Cwork_status%2Cpage%7D)%3Badded%2B%2B%3B%7D)%3Breturn%20added%3B%7Dfunction%20rowCount()%7Blet%20n%3D0%3B%24%24('div.user-library-bookmark').forEach(r%3D%3E%7Bif(!r.closest('template')%26%26r.querySelector('.user-library-wide-item__name%20a'))n%2B%2B%3B%7D)%3Breturn%20n%3B%7Dasync%20function%20waitForRows(timeoutMs)%7Bconst%20start%3DDate.now()%3Blet%20last%3D-1%2Cstable%3D0%3Bwhile(Date.now()-start%3CtimeoutMs)%7Bconst%20n%3DrowCount()%3Bif(n%3E0)%7Bif(n%3D%3D%3Dlast)%7Bstable%2B%3D250%3Bif(stable%3E%3D750)return%20n%3B%7Delse%20stable%3D0%3Blast%3Dn%3B%7Dawait%20sleep(250)%3B%7Dreturn%20rowCount()%3B%7Dfunction%20activeFolderCode()%7Bconst%20el%3Ddocument.querySelector('.bookmark-folder-item.bookmark-folder-item--active')%3Breturn%20el%3Fel.getAttribute('data-bookmark-status')%3Anull%3B%7Dasync%20function%20switchFolder(code)%7Bfor(let%20attempt%3D1%3Battempt%3C%3D4%3Battempt%2B%2B)%7Bconst%20el%3Ddocument.querySelector(%60.bookmark-folder-item%5Bdata-bookmark-status%3D%22%24%7Bcode%7D%22%5D%60)%3Bif(!el)return%7Bok%3Afalse%2Cwhy%3A'%D0%BD%D0%B5%D1%82%20%D0%BF%D0%B0%D0%BF%D0%BA%D0%B8%20'%2Bcode%7D%3Bel.click()%3Bawait%20sleep(1200%2Battempt*400)%3Bconst%20n%3Dawait%20waitForRows(8000)%3Bif(n%3E0%26%26activeFolderCode()%3D%3D%3Dcode)return%7Bok%3Atrue%7D%3B%7Dreturn%7Bok%3Afalse%7D%3B%7Dasync%20function%20goToPage(pageNo)%7Bconst%20links%3D%5B...%24%24('div.pagination%20.page-item')%5D.filter(p%3D%3E!p.classList.contains('disabled'))%3Bconst%20target%3Dlinks.find(p%3D%3E%7Bconst%20t%3Dp.textContent.trim()%3Breturn%20t%3D%3D%3DString(pageNo)%3B%7D)%3Bif(!target)return%7Bok%3Afalse%7D%3Bconst%20pl%3Dtarget.querySelector('.page-link')%3Bif(pl)pl.click()%3Belse%20target.click()%3Bawait%20sleep(900)%3Bconst%20n%3Dawait%20waitForRows(8000)%3Breturn%20n%3E0%3F%7Bok%3Atrue%2Crows%3An%7D%3A%7Bok%3Afalse%2Crows%3A0%7D%3B%7Dfunction%20maxPageFromPagination()%7Bconst%20nums%3D%5B...%24%24('div.pagination%20.page-item%20.page-link')%5D.map(p%3D%3EparseInt(p.textContent.trim())).filter(n%3D%3E!isNaN(n))%3Breturn%20nums.length%3FMath.max(...nums)%3A1%3B%7Dasync%20function%20collectFolder(code%2Clabel)%7Bconst%20sw%3Dawait%20switchFolder(code)%3Bif(!sw.ok)%7Bconsole.warn(%60%E2%9C%97%20%D0%BF%D0%B0%D0%BF%D0%BA%D0%B0%20'%24%7Blabel%7D'%20%D0%BD%D0%B5%20%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D0%BB%D0%B0%D1%81%D1%8C%60)%3Breturn%200%3B%7Dconst%20maxPage%3DmaxPageFromPagination()%3Bconsole.log(%60%20'%24%7Blabel%7D'%3A%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%3D%24%7BmaxPage%7D%60)%3BsetOv(%60%F0%9F%93%9A%20%D0%A1%D0%B1%D0%BE%D1%80%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%5Cn%F0%9F%93%81%20%24%7Blabel%7D%5Cn%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%201%2F%24%7BmaxPage%7D%5Cn%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%3A%20%24%7Ball.length%7D%60)%3Blet%20cnt%3DparseCurrentPage(code%2Clabel%2C1)%3Bfor(let%20pageNo%3D2%3BpageNo%3C%3DmaxPage%3BpageNo%2B%2B)%7Bconst%20res%3Dawait%20goToPage(pageNo)%3Bif(!res.ok)%7Bconsole.warn(%60%20%D1%81%D1%82%D1%80.%20%24%7BpageNo%7D%3A%20%D0%BF%D1%83%D1%81%D1%82%D0%BE%20%E2%80%94%20%D1%81%D1%82%D0%BE%D0%BF%60)%3Bbreak%3B%7Dcnt%2B%3DparseCurrentPage(code%2Clabel%2CpageNo)%3BsetOv(%60%F0%9F%93%9A%20%D0%A1%D0%B1%D0%BE%D1%80%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%5Cn%F0%9F%93%81%20%24%7Blabel%7D%5Cn%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%20%24%7BpageNo%7D%2F%24%7BmaxPage%7D%5Cn%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%3A%20%24%7Ball.length%7D%60)%3B%7Dconsole.log(%60%20%E2%86%92%20'%24%7Blabel%7D'%3A%20%2B%24%7Bcnt%7D%60)%3Breturn%20cnt%3B%7Dfor(const%5Bcode%2Clabel%5Dof%20STANDARD_TABS)%7Bconsole.log(%60%5Cn%5B%D0%BF%D0%B0%D0%BF%D0%BA%D0%B0%20%24%7Bcode%7D%5D%20%24%7BtabLabels%5Bcode%5D%7D%60)%3BsetOv(%60%F0%9F%93%9A%20%D0%A1%D0%B1%D0%BE%D1%80%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%5Cn%F0%9F%93%81%20%24%7BtabLabels%5Bcode%5D%7D%5Cn%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%3A%20%24%7Ball.length%7D%60)%3Bawait%20collectFolder(code%2CtabLabels%5Bcode%5D)%3B%7Dconst%20dedup%3Dall.filter((it%2Ci%2Carr)%3D%3Earr.findIndex(x%3D%3Ex.bookmark_id%3D%3D%3Dit.bookmark_id)%3D%3D%3Di)%3Bconst%20payload%3D%7Busername%2Cavatar%2Ctotal%3Adedup.length%2Citems%3Adedup%7D%3Bconst%20blob%3Dnew%20Blob(%5BJSON.stringify(payload%2Cnull%2C2)%5D%2C%7Btype%3A'application%2Fjson'%7D)%3Bconst%20a%3Ddocument.createElement('a')%3Ba.href%3DURL.createObjectURL(blob)%3Ba.download%3D'bookmarks_ALL.json'%3Ba.click()%3BsetOv(%60%F0%9F%93%9A%20%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%BE!%5Cn%24%7Bdedup.length%7D%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%5Cn%D0%A4%D0%B0%D0%B9%D0%BB%20%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%D1%81%D1%8F%E2%80%A6%60)%3BsetTimeout(()%3D%3Eov.remove()%2C6000)%3Bconst%20byStatus%3D%7B%7D%3Bdedup.forEach(it%3D%3E%7BbyStatus%5Bit.status_label%7C%7C'%3F'%5D%3D(byStatus%5Bit.status_label%7C%7C'%3F'%5D%7C%7C0)%2B1%3B%7D)%3Bconsole.log('%5Cn%3D%3D%3D%20%D0%93%D0%9E%D0%A2%D0%9E%D0%92%D0%9E%20%3D%3D%3D')%3Bconsole.log('%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D0%B7%D0%B0%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%BA%3A'%2Cdedup.length)%3Bconsole.log('%D0%9F%D0%BE%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0%D0%BC%3A'%2CbyStatus)%3Bconsole.log('%D0%A4%D0%B0%D0%B9%D0%BB%20bookmarks_ALL.json%20%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D0%BD.')%3B%7D)()%3B";
+var BM_TWEETS = "javascript:(async%20function()%7Bconst%20sleep%3Dms%3D%3Enew%20Promise(r%3D%3EsetTimeout(r%2Cms))%3Bconst%20ov%3Ddocument.createElement('div')%3Bov.style.cssText%3D'position%3Afixed%3Btop%3A12px%3Bright%3A12px%3Bz-index%3A99999%3B'%2B'background%3A%231e2a38%3Bcolor%3A%23fff%3Bpadding%3A10px%2016px%3Bborder-radius%3A10px%3B'%2B'font%3A13px%2F1.5%20system-ui%2Csans-serif%3Bbox-shadow%3A0%204px%2014px%20rgba(0%2C0%2C0%2C.35)'%2B'%3Bmax-width%3A340px%3Bwhite-space%3Apre-line'%3Bconst%20setOv%3Ds%3D%3E%7Bov.textContent%3Ds%3B%7D%3Bdocument.body.appendChild(ov)%3BsetOv('%F0%9F%92%AC%20%D0%A1%D0%B1%D0%BE%D1%80%20%D0%BA%D0%BE%D0%BC%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%80%D0%B8%D0%B5%D0%B2%E2%80%A6%5Cn%D0%9E%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D1%8F%D1%8E%20%D1%87%D0%B8%D1%81%D0%BB%D0%BE%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86')%3Blet%20username%3D'user'%3Btry%7Bconst%20m%3D(document.documentElement.innerHTML%7C%7C'').match(%2FApp%5C.setPageData%5C('user'%2C%5Cs*%5C%7B%5B%5E%7D%5D*username%3A%5Cs*%5B'%22%5D(%5B%5E'%22%5D%2B)%5B'%22%5D%2F)%3Bif(m)username%3Dm%5B1%5D%3B%7Dcatch(e)%7B%7Dconsole.log('username%3A'%2Cusername)%3Blet%20estPages%3D1%3Btry%7Bconst%20offsets%3D%5B...document.querySelectorAll('a%5Bhref*%3D%22offset%3D%22%5D')%5D.map(a%3D%3EparseInt((a.href.match(%2Foffset%3D(%5Cd%2B)%2F)%7C%7C%5B%5D)%5B1%5D%7C%7C0))%3Bif(offsets.length)estPages%3DMath.ceil((Math.max(...offsets)%2B500)%2F500)%3B%7Dcatch(e)%7B%7Dfunction%20parseVotesFromCell(cell)%7Bconst%20txt%3D(cell.textContent%7C%7C'').trim()%3Bif(!txt)return%200%3Bconst%20n%3DparseInt(txt.replace(%2F%5B%2B%5Cs%5D%2Fg%2C'')%2C10)%3Bif(isNaN(n))return%200%3Breturn%20n%3E0%3Fn%3A0%3B%7Dfunction%20extractVotesFromText(text)%7Bif(!text)return%7Bvotes%3A0%2CcleanText%3A''%7D%3Bconst%20m%3Dtext.match(%2F%5C%2B(%5Cd%2B)%5Cs*%24%2F)%3Bif(!m)return%7Bvotes%3A0%2CcleanText%3Atext.trim()%7D%3Bconst%20votes%3DparseInt(m%5B1%5D%2C10)%3Bconst%20cleanText%3Dtext.slice(0%2Cm.index).replace(%2F%5Cs%2B%24%2F%2C'').trim()%3Breturn%7Bvotes%3Avotes%3E0%3Fvotes%3A0%2CcleanText%7D%3B%7Dfunction%20parsePageHTML(html%2Coffset)%7Bconst%20doc%3Dnew%20DOMParser().parseFromString(html%2C'text%2Fhtml')%3Bconst%20rows%3Ddoc.querySelectorAll('table%20tr')%3Blet%20added%3D0%3Brows.forEach(r%3D%3E%7Bconst%20tds%3Dr.querySelectorAll('td')%3Bif(tds.length%3C4)return%3Bconst%20td0%3Dtds%5B0%5D%2Ctd1%3Dtds%5B1%5D%2Ctd2%3Dtds%5B2%5D%2Ctd3%3Dtds%5B3%5D%3Bconst%20chapterLink%3Dtd0.querySelector('a.chapter-link%2C%20a%5Bhref*%3D%22%23comm_%22%5D')%3Blet%20work%3D''%3Bif(chapterLink)%7Bwork%3Dtd0.textContent.replace(chapterLink.textContent%2C'').trim()%3B%7Delse%7Bwork%3Dtd0.textContent.trim()%3B%7Dlet%20vol%3D''%2Cchap%3D''%3Bif(chapterLink)%7Bconst%20vc%3DchapterLink.textContent.trim().match(%2F(%5Cd%2B)%5Cs*%5B-%E2%80%93%5D%5Cs*(%5Cd%2B)%2F)%3Bif(vc)%7Bvol%3Dvc%5B1%5D%3Bchap%3Dvc%5B2%5D%3B%7D%7Dlet%20comment_id%3Dnull%3Bif(chapterLink)%7Bconst%20cid%3D(chapterLink.getAttribute('href')%7C%7C'').match(%2F%23comm_(%5Cd%2B)%2F)%3Bif(cid)comment_id%3Dcid%5B1%5D%3B%7Dconst%20rawComment%3Dtd1.textContent.trim()%3Bconst%7Bvotes%3AvFromText%2CcleanText%3Acomment%7D%3DextractVotesFromText(rawComment)%3Bconst%20votes%3DMath.max(vFromText%2CparseVotesFromCell(td2))%3Bconst%20date%3Dtd3.textContent.trim()%3Bif(work%26%26date)%7Ball.push(%7Bwork%2Cvol%2Cchap%2Ccomment%2Cdate%2Coffset%2Ccomment_id%2Cvotes%7D)%3Badded%2B%2B%3B%7D%7D)%3Breturn%20added%3B%7Dconst%20all%3D%5B%5D%3Bconst%20MAX_PAGES%3D60%3Blet%20page%3D0%2Ctotal%3D0%2CemptyStreak%3D0%3Bwhile(page%3CMAX_PAGES)%7Bconst%20offset%3Dpage*500%3BsetOv(%60%F0%9F%92%AC%20%D0%A1%D0%B1%D0%BE%D1%80%20%D0%BA%D0%BE%D0%BC%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%80%D0%B8%D0%B5%D0%B2%5Cn%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0%20%24%7Bpage%2B1%7D%20(offset%20%24%7Boffset%7D)%5Cn%D1%81%D0%BE%D0%B1%D1%80%D0%B0%D0%BD%D0%BE%3A%20%24%7Btotal%7D%60)%3Blet%20html%3Btry%7Bconst%20resp%3Dawait%20fetch(%60%2Finternal%2Fuser%2Ftwitts%3Foffset%3D%24%7Boffset%7D%60%2C%7Bcredentials%3A'include'%7D)%3Bhtml%3Dawait%20resp.text()%3B%7Dcatch(e)%7Bconsole.warn('fetch%20failed%20at%20offset'%2Coffset%2Ce)%3BemptyStreak%2B%2B%3Bif(emptyStreak%3E%3D3)break%3Bawait%20sleep(1500)%3Bcontinue%3B%7Dconst%20added%3DparsePageHTML(html%2Coffset)%3Btotal%2B%3Dadded%3Bconsole.log(%60%20offset%20%24%7Boffset%7D%3A%20%2B%24%7Badded%7D%20(%D0%B2%D1%81%D0%B5%D0%B3%D0%BE%20%24%7Btotal%7D)%60)%3Bif(added%3D%3D%3D0)%7BemptyStreak%2B%2B%3Bif(emptyStreak%3E%3D2)break%3B%7Delse%7BemptyStreak%3D0%3B%7Dpage%2B%2B%3Bawait%20sleep(700)%3B%7Dconst%20seen%3Dnew%20Set()%3Bconst%20dedup%3D%5B%5D%3Bfor(const%20t%20of%20all)%7Bconst%20k%3Dt.comment_id%7C%7C(t.date%2B'%7C'%2Bt.work%2B'%7C'%2Bt.comment.slice(0%2C40))%3Bif(!seen.has(k))%7Bseen.add(k)%3Bdedup.push(t)%3B%7D%7Dconst%20voted%3Ddedup.filter(t%3D%3Et.votes%3E0)%3Bconst%20sum_positive%3Dvoted.reduce((s%2Ct)%3D%3Es%2Bt.votes%2C0)%3Bconst%20max_votes%3Ddedup.reduce((mx%2Ct)%3D%3EMath.max(mx%2Ct.votes)%2C0)%3Bconst%20most_popular%3Ddedup.find(t%3D%3Et.votes%3D%3D%3Dmax_votes%26%26max_votes%3E0)%7C%7Cnull%3Bconst%20votes_stats%3D%7Btotal_tweets%3Adedup.length%2Ctweets_with_votes%3Avoted.length%2Csum_positive_votes%3Asum_positive%2Cmax_votes%3Amax_votes%2Cmost_popular_tweet%3Amost_popular%3F%7Bwork%3Amost_popular.work%2Ccomment%3Amost_popular.comment%2Cvotes%3Amost_popular.votes%2Cdate%3Amost_popular.date%2Ccomment_id%3Amost_popular.comment_id%7D%3Anull%7D%3Bconst%20payload%3D%7Busername%2Ctotal%3Adedup.length%2Ctweets%3Adedup%2Cvotes_stats%7D%3Bconst%20blob%3Dnew%20Blob(%5BJSON.stringify(payload%2Cnull%2C2)%5D%2C%7Btype%3A'application%2Fjson'%7D)%3Bconst%20a%3Ddocument.createElement('a')%3Ba.href%3DURL.createObjectURL(blob)%3Ba.download%3D'tweets_ALL.json'%3Ba.click()%3BsetOv(%60%F0%9F%92%AC%20%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%BE!%5Cn%24%7Bdedup.length%7D%20%D0%BA%D0%BE%D0%BC%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%80%D0%B8%D0%B5%D0%B2%5Cn%D0%A4%D0%B0%D0%B9%D0%BB%20%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%B5%D1%82%D1%81%D1%8F%E2%80%A6%60)%3BsetTimeout(()%3D%3Eov.remove()%2C6000)%3Bconsole.log('%5Cn%3D%3D%3D%20%D0%93%D0%9E%D0%A2%D0%9E%D0%92%D0%9E%20%3D%3D%3D')%3Bconsole.log('%D0%92%D1%81%D0%B5%D0%B3%D0%BE%20%D1%82%D0%B2%D0%B8%D1%82%D0%BE%D0%B2%3A'%2Cdedup.length)%3Bconsole.log('%D0%A2%D0%B2%D0%B8%D1%82%D0%BE%D0%B2%20%D1%81%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D0%BC%D0%B8%3A'%2Cvoted.length)%3Bconsole.log('%D0%A1%D1%83%D0%BC%D0%BC%D0%B0%20%D0%BF%D0%BE%D0%BB%D0%BE%D0%B6%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%B2%3A'%2Csum_positive)%3Bconsole.log('%D0%A4%D0%B0%D0%B9%D0%BB%20tweets_ALL.json%20%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D0%BD.')%3B%7D)()%3B";
+(function(){
+  var b = document.getElementById('btnBmInstall1');
+  var t = document.getElementById('btnBmInstall2');
+  if (b) { b.setAttribute('href', BM_BOOKMARKS);
+           b.addEventListener('click', function(e){ e.preventDefault(); }); }
+  if (t) { t.setAttribute('href', BM_TWEETS);
+           t.addEventListener('click', function(e){ e.preventDefault(); }); }
+})();
+/*]]>*/
+</script>
 </body>
 </html>
