@@ -33,7 +33,9 @@
   document.body.appendChild(ov);
 
   // ---------- вкладки-папки ----------
-  // Порядок как в старом v8. 'NONE' = «Все».
+  // 'NONE' = «Все» — НЕ собираем: это те же закладки, что в остальных
+  // папках, они удвоили бы итог. Заходим туда только один раз в конце —
+  // сверить общее число закладок на сайте с собранным.
   const STANDARD_TABS = [
     ['WATCHING',          'В процессе'],
     ['USER_DEFINED',      'Пользовательская 1'],
@@ -45,7 +47,6 @@
     ['COMPLETED',         'Готово'],
     ['FAVORITE',          'Любимое'],
     ['DROPPED',           'Брошено'],
-    ['NONE',              'Все'],
   ];
 
   // Реальные названия папок (пользователь мог переименовать) — из DOM.
@@ -90,6 +91,12 @@
       const bookmark_id = (url.split('/').pop() || title) + '|' + status_code;
       if (seenIds.has(bookmark_id)) return;
 
+      // id сайта, с которого закладка (2=MintManga, 1=ReadManga, …) —
+      // из бейджа ui-site-icon. Для сверки «весь аккаунт или один сайт»
+      const siteIcon = r.querySelector('.ui-site-icon');
+      const site_id = siteIcon
+        ? (siteIcon.getAttribute('data-site-id') || null) : null;
+
       // тип (badge «Манга», «Манхва», …)
       const catB = r.querySelector('span.badge[data-element-type="category"]');
       const type = catB ? catB.textContent.trim() : '';
@@ -115,7 +122,7 @@
 
       seenIds.add(bookmark_id);
       all.push({
-        bookmark_id, title, type, url,
+        bookmark_id, title, type, url, site_id,
         current_chapter: chap, rating, genres: '',
         status_code, status_label, work_status, page
       });
@@ -229,8 +236,54 @@
   const dedup = all.filter((it, i, arr) =>
     arr.findIndex(x => x.bookmark_id === it.bookmark_id) === i);
 
+  // ---- СВЕРКА: сколько всего закладок на сайте (папка «Все») ----
+  // В «Все» лежат те же закладки, что в папках, — собираем только число.
+  let site_total = null;
+  const allFolder = document.querySelector(
+    '.bookmark-folder-item[data-bookmark-status="NONE"]');
+  if (allFolder) {
+    setOv(`📚 Сбор закладок\n📁 Все (сверка)\nсобрано: ${dedup.length}`);
+    const sw = await switchFolder('NONE');
+    if (sw.ok) {
+      const maxPage = maxPageFromPagination();
+      // всего = (страниц-1)*50 + строк на последней странице
+      let lastRows = rowCount();
+      if (maxPage > 1 && lastRows < 50) {
+        site_total = (maxPage - 1) * 50 + lastRows;
+      } else if (maxPage === 1) {
+        site_total = lastRows;
+      }
+      // если мы сейчас не на последней странице — число неточное; всё равно
+      // приводим как оценку «по крайней мере»
+      console.log(`  «Все»: страниц=${maxPage}, сейчас строк=${lastRows}, ` +
+        `оценка всего=${site_total}`);
+    }
+  }
+
+  // ---- сайты-источники: весь аккаунт или один сайт? ----
+  const bySite = {};
+  dedup.forEach(it => {
+    const s = it.site_id || 'null';
+    bySite[s] = (bySite[s] || 0) + 1;
+  });
+  console.log('По сайтам (id):', bySite);
+  const siteNames = {1:'ReadManga', 2:'MintManga', 3:'SelfManga',
+                     4:'FindAnime', 5:'DoramaTV', 6:'LibreBook',
+                     7:'SelfLib', 8:'RuMix', 9:'Mose', 10:'Mult', 12:'Usagi'};
+  const multi = Object.entries(bySite)
+    .map(([id, n]) => `${siteNames[id] || 'сайт ' + id}: ${n}`)
+    .filter(s => !s.startsWith('null'));
+  if (multi.length > 1) {
+    console.warn('⚠️ ВНИМАНИЕ: закладки с нескольких сайтов (' +
+      multi.join(', ') + '). Итоги года обычно считаются по ОДНОМУ сайту ' +
+      '(MintManga). На странице закладок поставь фильтр по сайту и ' +
+      'собери заново.');
+    setOv(`📚 Готово!\n${dedup.length} закладок\n⚠️ Несколько сайтов — см. консоль`);
+  }
+
   // ---------- SAVE ----------
-  const payload = {username, avatar, total: dedup.length, items: dedup};
+  const payload = {username, avatar, total: dedup.length, site_total,
+    items: dedup};
   const blob = new Blob([JSON.stringify(payload, null, 2)],
     {type:'application/json'});
   const a = document.createElement('a');
@@ -247,5 +300,12 @@
   console.log('\n=== ГОТОВО ===');
   console.log('Всего закладок:', dedup.length);
   console.log('По вкладкам:', byStatus);
+  if (site_total !== null && site_total !== dedup.length) {
+    console.warn(`⚠️ На сайте всего ${site_total} закладок, собрано ` +
+      `${dedup.length}. Не хватает ${site_total - dedup.length} — ` +
+      `запусти скрипт ещё раз (дубли не появятся).`);
+  } else if (site_total !== null) {
+    console.log(`✓ Сверка: на сайте ${site_total} = собрано ${dedup.length}`);
+  }
   console.log('Файл bookmarks_ALL.json скачан.');
 })();
