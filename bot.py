@@ -69,12 +69,9 @@ if not BOT_TOKEN:
         '  На Railway: добавь переменную BOT_TOKEN в Settings → Variables.')
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BOOKMARKS_JS = os.path.join(HERE, 'collect_bookmarks_v6.js')
+BOOKMARKS_JS = os.path.join(HERE, 'collect_bookmarks_v9.js')
 TWEETS_JS = os.path.join(HERE, 'collect_tweets.js')
-PROFILE_JS = os.path.join(HERE, 'collect_profile.js')
 BOOKMARKLETS_HTML = os.path.join(HERE, 'bookmarklets.html')
-BOOKMARKLETS_BM = os.path.join(HERE, 'collect_bookmarks_v6_bookmarklet.txt')
-TWEETS_BM = os.path.join(HERE, 'collect_tweets_bookmarklet.txt')
 
 logging.basicConfig(
     level=logging.INFO,
@@ -134,7 +131,13 @@ def validate_bookmarks(obj, filename='bookmarks_ALL.json'):
         raise ValidationError(
             f'{filename}: нет поля "items" (список закладок).')
     if not items:
-        raise ValidationError(f'{filename}: файл пуст (items = []).')
+        raise ValidationError(
+            f'{filename}: файл пустой — собрано 0 закладок.\n\n'
+            f'Сайт GroupLe обновил дизайн (конец 2026), и старые '
+            f'коллекторы больше не работают. Скачай свежий '
+            f'<code>bookmarklets.html</code> из сообщения шага 2 (или '
+            f'команда /help) и собери файл заново новым букмарклетом — '
+            f'он уже под новый сайт.')
     bad = 0
     for it in items:
         if not isinstance(it, dict) or not REQUIRED_BOOKMARK_FIELDS.issubset(it.keys()):
@@ -158,6 +161,13 @@ def validate_tweets(obj, filename='tweets_ALL.json'):
     if not isinstance(tweets, list):
         raise ValidationError(
             f'{filename}: ожидался список твитов (или объект с полем "tweets").')
+    if not tweets:
+        raise ValidationError(
+            f'{filename}: файл пустой — собрано 0 комментариев.\n\n'
+            f'Возможно, скрипт скачал только первую страницу и остановился. '
+            f'Скачай свежий <code>bookmarklets.html</code> из сообщения '
+            f'шага 2 (или команда /help) и собери файл заново — новый '
+            f'букмарклет сам листает все страницы до конца.')
     bad = 0
     for t in tweets:
         if not isinstance(t, dict) or not TWEET_FIELDS.issubset(t.keys()):
@@ -187,7 +197,8 @@ def validate_profile(obj, filename='profile_data.json'):
             raise ValidationError(f'{filename}: файл пуст.')
         raise ValidationError(
             f'{filename}: нет обязательного поля "username". '
-            f'Файл должен быть собран скриптом collect_profile.js.')
+            f'Пришли HTML своей страницы профиля (см. /help) — '
+            f'старый формат profile_data.json больше не используется.')
     # medals может отсутствовать — тогда []
     if 'medals' not in obj:
         obj['medals'] = []
@@ -280,18 +291,29 @@ async def send_cards(message: Message, paths):
             await message.answer(texts.CARD_SEND_FAILED.format(n=i + 1, err=e))
 
 
-async def send_collector_scripts(message: Message):
-    """Send the bookmarklets page + .js scripts as documents."""
+async def send_bookmarklets_file(message: Message):
+    """Send bookmarklets.html — the collector page for steps 2 and 3."""
+    if os.path.exists(BOOKMARKLETS_HTML):
+        try:
+            await message.answer_document(
+                document=FSInputFile(BOOKMARKLETS_HTML),
+                caption=('🔖 Файл-инструкция для шагов 2 и 3. Открой его '
+                         'в браузере на компьютере и перетащи синие кнопки '
+                         'на панель закладок.\nПодробная инструкция внутри '
+                         'файла.\n<code>bookmarklets.html</code>'))
+        except Exception as e:
+            log.error('could not send bookmarklets.html: %s', e)
+    else:
+        log.error('bookmarklets.html is missing: %s', BOOKMARKLETS_HTML)
+
+
+async def send_console_scripts(message: Message):
+    """Send the .js collector scripts (the console/F12 fallback way)."""
     files = [
-        (BOOKMARKLETS_HTML, 'bookmarklets.html',
-         '🔖 Букмарклеты — открой этот файл в браузере и перетащи кнопки '
-         'на панель закладок (для шагов 2 и 3)'),
-        (BOOKMARKS_JS, 'collect_bookmarks_v6.js',
-         '📚 Шаг 2. Скрипт для сбора закладок (альтернатива букмарклету, '
-         'через консоль F12)'),
+        (BOOKMARKS_JS, 'collect_bookmarks_v9.js',
+         '📚 Скрипт для сбора закладок (запускать в консоли F12)'),
         (TWEETS_JS, 'collect_tweets.js',
-         '💬 Шаг 3. Скрипт для сбора комментариев (альтернатива букмарклету, '
-         'через консоль F12)'),
+         '💬 Скрипт для сбора комментариев (запускать в консоли F12)'),
     ]
     for path, name, desc in files:
         if os.path.exists(path):
@@ -303,6 +325,12 @@ async def send_collector_scripts(message: Message):
                 log.error('could not send %s: %s', name, e)
         else:
             log.warning('collector file missing: %s', path)
+
+
+async def send_collector_scripts(message: Message):
+    """Send the bookmarklets page (main way) + .js scripts (fallback)."""
+    await send_bookmarklets_file(message)
+    await send_console_scripts(message)
 
 
 async def _download_document(doc) -> bytes:
@@ -351,12 +379,20 @@ async def cmd_cancel(message: Message, state: FSMContext):
 @dp.message(Command('help'))
 async def cmd_help(message: Message):
     text = (texts.HELP_INTRO + '\n'
+            + texts.HELP_DESKTOP_PROFILE + '\n'
             + texts.HELP_DESKTOP_BOOKMARKS + '\n'
             + texts.HELP_DESKTOP_TWEETS + '\n'
-            + texts.HELP_DESKTOP_PROFILE + '\n'
             + texts.HELP_END)
     await message.answer(text, disable_web_page_preview=True)
     await send_collector_scripts(message)
+
+
+@dp.message(Command('console'))
+async def cmd_console(message: Message):
+    """Запасной способ сбора — через консоль браузера (F12), отдельной
+    командой, чтобы не путать с основным флоу через букмарклеты."""
+    await message.answer(texts.CONSOLE_HELP, disable_web_page_preview=True)
+    await send_console_scripts(message)
 
 
 # ============================================================
@@ -397,7 +433,8 @@ async def step1_profile(message: Message, state: FSMContext):
 
     await state.update_data(profile_obj=profile_obj, profile_name=fname)
     await state.set_state(Report.awaiting_bookmarks)
-    await message.answer(texts.ASK_BOOKMARKS)
+    # bookmarklets.html нужен для сбора закладок (шаг 2) — прикладываем сразу
+    await send_bookmarklets_file(message)
 
 
 # ============================================================
